@@ -1,0 +1,11 @@
+# Public JD research — separate from the fictional demos
+
+Checked on **2026-11-29**. These are three employer-published English job descriptions used as background for QA. The notes paraphrase relevant duties and qualifications; they do not reproduce employer documents or contact details. Source availability does not establish that applications remain open. These records are not preset inputs, employer endorsements or evidence of company news.
+
+| Employer / exact job title | Source and location | What the employer describes | How to use it in QA |
+| --- | --- | --- | --- |
+| Bosch Rexroth Sdn Bhd — Internship in Logistics / Supply Chain | [Employer listing](https://jobs.smartrecruiters.com/BoschGroup/744000161998069) · Malaysia | Assist with goods receipts, purchasing documents and stock counts before a systems migration. The listing seeks a logistics-related diploma or degree in progress and spreadsheet/presentation skills. | An operations exercise supports transferable evidence; do not infer that a student has used SAP or processed purchase orders. |
+| Mitsubishi Motors Malaysia — Internship: Business and Enterprise Applications (BIT) | [Employer PDF](https://www.mitsubishi-motors.com.my/wp-content/uploads/2026/02/internship-business-and-enterprise-application.pdf) · Shah Alam | Support business applications, process automation, testing and Power BI analysis. The role asks for relevant IT studies and basic familiarity with enterprise and automation tools; scripting is an advantage. | Distinguish a preferred skill from a requirement. General spreadsheet use does not demonstrate Power BI or workflow automation. |
+| NielsenIQ — Data Operation Analyst Intern | [Employer listing](https://jobs.smartrecruiters.com/nielseniq/744000163956259) · Malaysia | Validate and standardise retail data, check quality issues and communicate across operations. The listing mentions quantitative degree study, Microsoft Office and English communication. | Ask how the candidate identified a bad record and verified the correction. A dashboard alone does not establish data-validation experience. |
+
+The actual competition examples use **Demo Employer Q** and **Demo Employer V**. Never relabel a fictional JD as one of these employers' vacancies.
