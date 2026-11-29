@@ -99,22 +99,29 @@
       
       <!-- Top Navigation Icons -->
       <div class="flex flex-col gap-2 w-full items-center">
-        <!-- Tab 1: Main interview chat & uploads (active by default) -->
-        <button id="navBtn1" onclick="switchMainView(1)" title="Interview & Materials"
+        <!-- Tab 1: Custom interview & materials upload (active by default) -->
+        <button id="navBtn1" onclick="switchMainView(1)" title="Custom Interview & Materials"
           class="w-10 h-10 rounded-xl transition flex flex-col items-center justify-center gap-0.5 bg-white text-indigo-600 shadow-xs border border-slate-200">
           <i class="fa-solid fa-comments text-xs"></i>
           <span class="text-[9px] font-semibold">Interview</span>
         </button>
 
-        <!-- Tab 2: Quick Demo -->
-        <button id="navBtn2" onclick="switchMainView(2)" title="Quick Demo Presets"
+        <!-- Tab 2: Quick Demo Arena -->
+        <button id="navBtn2" onclick="switchMainView(2)" title="Quick Demo Arena"
           class="w-10 h-10 rounded-xl transition flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-900 hover:bg-white/80">
           <i class="fa-solid fa-bolt text-xs"></i>
           <span class="text-[9px] font-semibold">Demo</span>
         </button>
 
-        <!-- Tab 3: Background logs -->
-        <button id="navBtn3" onclick="switchMainView(3)" title="Agent Reasoning & Orchestration Logs"
+        <!-- Tab 3: Saved Interview History -->
+        <button id="navBtn3" onclick="switchMainView(3)" title="Saved Interview History"
+          class="w-10 h-10 rounded-xl transition flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-900 hover:bg-white/80">
+          <i class="fa-solid fa-clock-rotate-left text-xs"></i>
+          <span class="text-[9px] font-semibold">History</span>
+        </button>
+
+        <!-- Tab 4: Background logs -->
+        <button id="navBtn4" onclick="switchMainView(4)" title="Agent Reasoning & Orchestration Logs"
           class="w-10 h-10 rounded-xl transition flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-900 hover:bg-white/80 relative">
           <i class="fa-solid fa-terminal text-xs"></i>
           <span class="text-[9px] font-semibold">Logs</span>
@@ -139,7 +146,7 @@
           <div class="flex items-center gap-2">
             <div class="w-2 h-2 rounded-full bg-rose-500 pulse-dot"></div>
             <div>
-              <h2 class="text-xs font-bold text-slate-900 tracking-wide uppercase">INTERVIEWER ARENA</h2>
+              <h2 class="text-xs font-bold text-slate-900 tracking-wide uppercase">INTERVIEWER ARENA (CUSTOM MATERIALS)</h2>
             </div>
           </div>
           <span class="text-[10px] font-mono text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200 font-medium">
@@ -169,7 +176,7 @@
 
         <!-- Candidate Chat Input Area -->
         <div class="px-4 py-2.5 bg-slate-50/70 border-t border-slate-200">
-          <form id="chatForm" onsubmit="handleSendMessage(event)" class="relative flex items-center gap-2">
+          <form id="chatForm" onsubmit="handleCustomSendMessage(event)" class="relative flex items-center gap-2">
             <textarea id="userInput" rows="2" placeholder="Interview not started. Upload materials below or click Demo in the left sidebar..."
               disabled
               class="w-full bg-white border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 rounded-xl px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none resize-none transition disabled:opacity-60 disabled:bg-slate-100 disabled:cursor-not-allowed"></textarea>
@@ -225,57 +232,161 @@
 
       </section>
 
-      <!-- ================= VIEW 2: QUICK DEMO PAGE ================= -->
-      <section id="mainView2" class="hidden flex-1 flex flex-col bg-white border border-slate-200 rounded-2xl shadow-sm p-6 overflow-y-auto">
-        <div class="max-w-2xl mx-auto w-full space-y-4 my-auto">
-          <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+      <!-- ================= VIEW 2: QUICK DEMO ARENA ================= -->
+      <section id="mainView2" class="hidden flex-1 flex flex-col bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden relative">
+        
+        <!-- Arena Header for Demo -->
+        <div class="px-5 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2">
+            <div class="w-2 h-2 rounded-full bg-amber-500 pulse-dot"></div>
             <div>
-              <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                <i class="fa-solid fa-bolt text-amber-500"></i> One-Click Quick Demo (No Setup)
-              </h2>
-              <p class="text-xs text-slate-500 mt-0.5">Built for final-round demos and live judging: skip file uploads and jump straight into a full dual-agent session.</p>
+              <h2 class="text-xs font-bold text-slate-900 tracking-wide uppercase">QUICK DEMO ARENA</h2>
             </div>
-            <span class="text-[10px] bg-emerald-50 text-emerald-700 font-mono font-medium border border-emerald-200 px-2 py-0.5 rounded-full">Zero Privacy Leakage (PNC)</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+              Shopee Supply Chain Analyst
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="toggleDemoBriefBtn" onclick="toggleDemoBrief()" class="text-xs text-indigo-600 hover:text-indigo-800 bg-indigo-50/70 hover:bg-indigo-100/70 border border-indigo-200 px-2.5 py-0.5 rounded-lg transition flex items-center gap-1 font-medium">
+              <i id="briefToggleIcon" class="fa-solid fa-chevron-up text-[10px]"></i>
+              <span id="briefToggleText">Hide Case Brief</span>
+            </button>
+            <button id="demoRestartBtn" onclick="startQuickDemo()" class="hidden text-xs text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-lg transition flex items-center gap-1 font-medium">
+              <i class="fa-solid fa-rotate-left text-[10px]"></i>
+              <span>Restart Demo</span>
+            </button>
+            <span class="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-medium">
+              Zero Privacy Leakage (PNC)
+            </span>
+            <span class="text-[10px] font-mono text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200 font-medium">
+              English Only
+            </span>
+          </div>
+        </div>
+
+        <!-- Collapsible Case Brief Detail Card -->
+        <div id="demoBriefDetail" class="border-b border-slate-200 bg-slate-50/90 p-3.5 shrink-0 transition-all">
+          <div class="max-w-4xl mx-auto space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-orange-500/10 text-orange-600 flex items-center justify-center font-bold text-sm shrink-0">
+                  S
+                </div>
+                <div>
+                  <h4 class="font-bold text-slate-800 text-xs">Shopee (Southeast Asian Cross-Border E-Commerce Leader)</h4>
+                  <p class="text-[11px] text-slate-500">Regional Operations &amp; Supply Chain Analyst</p>
+                </div>
+              </div>
+              <div id="demoStartActionArea">
+                <button id="quickDemoBtn" onclick="startQuickDemo()" class="py-1.5 px-3.5 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-medium text-xs rounded-xl shadow-xs transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-play text-[10px]"></i>
+                  <span>Load Case &amp; Start Interview</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200/80 space-y-1">
+                <div>
+                  <span class="font-semibold text-slate-700">Anonymized Profile:</span>
+                  <span class="text-slate-600"> Alex Tan, final-year student with internship in sorting optimization and Python/Excel demand forecasting.</span>
+                </div>
+                <div>
+                  <span class="font-semibold text-slate-700">Business Pain Points:</span>
+                  <span class="text-slate-600"> Automated sorting hub bottlenecks, aggressive cost reduction while preserving next-day SLAs.</span>
+                </div>
+              </div>
+
+              <div class="bg-indigo-50/60 rounded-xl p-2.5 border border-indigo-100 text-slate-600 leading-relaxed">
+                <span class="font-semibold text-indigo-700 block mb-0.5">Company Intelligence (Stage 2 Trigger):</span>
+                Automated sorting hub investments in Malaysia and Thailand to cut cost-per-order and guarantee next-day delivery under freight pressure.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Messages Stream for Demo -->
+        <div id="demoChatMessages" class="flex-1 p-5 space-y-4 overflow-y-auto select-text">
+          <!-- Empty Placeholder for Demo -->
+          <div id="demoEmptyChatPlaceholder" class="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center mb-2.5 text-amber-500 border border-amber-100">
+              <i class="fa-solid fa-bolt text-xl"></i>
+            </div>
+            <h4 class="text-xs font-bold text-slate-700 mb-1">Quick Demo Ready</h4>
+            <p class="text-xs text-slate-500 max-w-sm leading-relaxed">
+              Click <span class="text-indigo-600 font-semibold cursor-pointer" onclick="startQuickDemo()">"Load Case &amp; Start Interview"</span> above to launch the simulation with pre-configured Shopee supply chain materials.
+            </p>
+          </div>
+        </div>
+
+        <!-- Thinking Indicator for Demo -->
+        <div id="demoThinkingBar" class="hidden px-5 py-2 bg-indigo-50/70 border-t border-indigo-100 flex items-center gap-2 text-xs text-indigo-700 shrink-0">
+          <div class="w-2 h-2 rounded-full bg-indigo-600 animate-ping"></div>
+          <span class="font-medium text-[11px]">Interviewer is drafting a question while the coach scores in parallel...</span>
+        </div>
+
+        <!-- Candidate Chat Input Area for Demo -->
+        <div class="px-4 py-2.5 bg-slate-50/70 border-t border-slate-200 shrink-0">
+          <form id="demoChatForm" onsubmit="handleDemoSendMessage(event)" class="relative flex items-center gap-2">
+            <textarea id="demoUserInput" rows="2" placeholder="Click 'Load Case & Start Interview' above to begin..."
+              disabled
+              class="w-full bg-white border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 rounded-xl px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none resize-none transition disabled:opacity-60 disabled:bg-slate-100 disabled:cursor-not-allowed"></textarea>
+            <button type="submit" id="demoSendBtn" disabled
+              class="h-9 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-medium text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-paper-plane text-xs"></i>
+              <span>Send</span>
+            </button>
+          </form>
+        </div>
+
+      </section>
+
+      <!-- ================= VIEW 3: SAVED INTERVIEW HISTORY ================= -->
+      <section id="mainView3" class="hidden flex-1 flex flex-col bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden relative">
+        <!-- Header -->
+        <div class="px-5 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2">
+            <div class="w-2 h-2 rounded-full bg-indigo-600"></div>
+            <div>
+              <h2 class="text-xs font-bold text-slate-900 tracking-wide uppercase">SAVED INTERVIEW HISTORY</h2>
+            </div>
+            <span id="historyCountBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono">
+              0 Saved
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200 font-medium">
+              Saved in Browser
+            </span>
+          </div>
+        </div>
+
+        <!-- Master-Detail Body -->
+        <div class="flex-1 flex overflow-hidden">
+          <!-- Left: History List Column -->
+          <div class="w-72 md:w-80 border-r border-slate-200 bg-slate-50/50 flex flex-col shrink-0">
+            <div class="p-3 border-b border-slate-200/80 bg-white flex items-center justify-between shrink-0">
+              <span class="text-[11px] font-bold uppercase text-slate-600 tracking-wide">Completed Sessions</span>
+              <button id="clearAllHistoryBtn" onclick="clearAllHistory()" title="Clear all saved history" class="text-[10px] text-slate-400 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 px-2 py-0.5 rounded-lg transition flex items-center gap-1 font-medium">
+                <i class="fa-solid fa-trash text-[9px]"></i>
+                <span>Clear All</span>
+              </button>
+            </div>
+            <div id="historyListContainer" class="flex-1 p-2.5 space-y-2 overflow-y-auto">
+              <!-- Dynamically populated session cards -->
+            </div>
           </div>
 
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3.5 text-xs">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-600 flex items-center justify-center font-bold text-base">
-                S
-              </div>
-              <div>
-                <h4 class="font-bold text-slate-800 text-sm">Shopee (Southeast Asian Cross-Border E-Commerce Leader)</h4>
-                <p class="text-xs text-slate-500">Regional Operations & Supply Chain Analyst</p>
-              </div>
-            </div>
-
-            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 space-y-2 text-xs">
-              <div>
-                <span class="font-semibold text-slate-700">Anonymized Profile:</span>
-                <span class="text-slate-600">Alex Tan, final-year student with internship experience in cross-border logistics sorting optimization and Python/Excel demand-forecasting modeling skills.</span>
-              </div>
-              <div>
-                <span class="font-semibold text-slate-700">Business Pain Points:</span>
-                <span class="text-slate-600">Diagnose bottlenecks across multi-stage automated sorting hubs and drive aggressive cost reduction while protecting next-day delivery SLAs.</span>
-              </div>
-            </div>
-
-            <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 text-xs">
-              <span class="font-semibold text-indigo-700 block mb-1">Company Intelligence (Triggered at Stage 2):</span>
-              <span class="text-slate-600 leading-relaxed">Increasing investment in automated sorting centers in Malaysia and Thailand to lower cost-per-order while guaranteeing next-day delivery SLAs; responding to rising regional ocean freight pressure.</span>
-            </div>
+          <!-- Right: Session Detail Column -->
+          <div id="historyDetailContainer" class="flex-1 p-5 overflow-y-auto select-text">
+            <!-- Dynamically populated transcript & coach review -->
           </div>
-
-          <button id="quickDemoBtn" onclick="startQuickDemo()" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-medium text-xs rounded-xl shadow-md shadow-indigo-100 transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-play text-xs"></i>
-            <span>Load Case &amp; Start Interview</span>
-          </button>
         </div>
       </section>
 
-      <!-- ================= VIEW 3: BACKGROUND LOGS ================= -->
-      <section id="mainView3" class="hidden flex-1 flex flex-col bg-white border border-slate-200 rounded-2xl shadow-sm p-4 overflow-hidden">
-        <div class="border-b border-slate-200 pb-2.5 mb-3 flex items-center justify-between">
+      <!-- ================= VIEW 4: BACKGROUND LOGS ================= -->
+      <section id="mainView4" class="hidden flex-1 flex flex-col bg-white border border-slate-200 rounded-2xl shadow-sm p-4 overflow-hidden">
+        <div class="border-b border-slate-200 pb-2.5 mb-3 flex items-center justify-between shrink-0">
           <div>
             <h2 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
               <i class="fa-solid fa-terminal text-slate-700"></i> Agent Reasoning &amp; Orchestration Logs
@@ -295,7 +406,7 @@
     </div>
 
     <!-- 3. RIGHT COLUMN: coach evaluation panel (fixed at 400px to the right of the chat) -->
-    <section class="w-[390px] flex flex-col gap-3 shrink-0">
+    <section id="coachHudColumn" class="w-[390px] flex flex-col gap-3 shrink-0">
 
       <!-- Coach Score & Pressure Card -->
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
@@ -304,9 +415,21 @@
             <div class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
             <h2 class="text-xs font-bold text-slate-900 tracking-wider uppercase">STEALTH COACH HUD</h2>
           </div>
-          <span class="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 font-medium">
-            <i class="fa-solid fa-shield-halved text-[9px] mr-1"></i>Live Stealth Evaluation
-          </span>
+          <div class="flex items-center gap-1.5">
+            <span id="hudLiveTag" class="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 font-medium">
+              <i class="fa-solid fa-shield-halved text-[9px] mr-1"></i>Live
+            </span>
+            <!-- Round Pagination Controls -->
+            <div class="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200 text-xs shadow-2xs">
+              <button id="coachPrevBtn" onclick="prevCoachFeedback()" title="View previous round feedback" disabled class="w-6 h-6 flex items-center justify-center rounded text-slate-500 hover:text-slate-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-all">
+                <i class="fa-solid fa-chevron-left text-[10px]"></i>
+              </button>
+              <span id="coachPageIndicator" class="px-2 text-[11px] font-mono font-bold text-slate-700 select-none min-w-[50px] text-center">--</span>
+              <button id="coachNextBtn" onclick="nextCoachFeedback()" title="View next round feedback" disabled class="w-6 h-6 flex items-center justify-center rounded text-slate-500 hover:text-slate-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-all">
+                <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
@@ -362,20 +485,45 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
-    // 后端地址：由页面自身的 origin 推导，所以 http://127.0.0.1:8000/、http://localhost:8000/
-    // 甚至换成其他端口/机器访问都能自动适配；只有在用 file:// 双击打开时才回退到本地 8000。
+    // Backend API base URL
     const API_BASE = (window.location.protocol === "file:" || !window.location.origin)
       ? "http://127.0.0.1:8000"
       : window.location.origin;
-    let currentSessionId = null;
-    let currentRound = 1;
 
-    // Elements
+    let currentSessionId = null;
+    let activeSessionType = null; // "custom" | "demo"
+    let currentRound = 1;
+    let currentCompany = "";
+    let currentJobTitle = "";
+    let currentSessionTranscript = []; // [{ role: 'interviewer'|'user', content: string }]
+    let coachFeedbackHistory = [];
+    let currentViewingIndex = -1;
+    let selectedHistoryId = null;
+
+    // View 1 (Custom Materials Interview) Elements
     const chatMessages = document.getElementById("chatMessages");
     const emptyPlaceholder = document.getElementById("emptyChatPlaceholder");
     const userInput = document.getElementById("userInput");
     const sendBtn = document.getElementById("sendBtn");
     const thinkingBar = document.getElementById("thinkingBar");
+
+    // View 2 (Quick Demo Arena) Elements
+    const demoBriefDetail = document.getElementById("demoBriefDetail");
+    const briefToggleIcon = document.getElementById("briefToggleIcon");
+    const briefToggleText = document.getElementById("briefToggleText");
+    const demoRestartBtn = document.getElementById("demoRestartBtn");
+    const demoChatMessages = document.getElementById("demoChatMessages");
+    const demoEmptyPlaceholder = document.getElementById("demoEmptyChatPlaceholder");
+    const demoThinkingBar = document.getElementById("demoThinkingBar");
+    const demoUserInput = document.getElementById("demoUserInput");
+    const demoSendBtn = document.getElementById("demoSendBtn");
+
+    // View 3 (Saved Interview History) Elements
+    const historyCountBadge = document.getElementById("historyCountBadge");
+    const historyListContainer = document.getElementById("historyListContainer");
+    const historyDetailContainer = document.getElementById("historyDetailContainer");
+
+    // Header & Global Status Elements
     const sessionStatusBox = document.getElementById("sessionStatusBox");
     const headerRoleBadge = document.getElementById("headerRoleBadge");
     const headerStageBadge = document.getElementById("headerStageBadge");
@@ -391,9 +539,11 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
     const hudPressureBadge = document.getElementById("hudPressureBadge");
     const hudCritique = document.getElementById("hudCritique");
     const hudStarRewrite = document.getElementById("hudStarRewrite");
+    const coachPrevBtn = document.getElementById("coachPrevBtn");
+    const coachNextBtn = document.getElementById("coachNextBtn");
+    const coachPageIndicator = document.getElementById("coachPageIndicator");
+    const hudLiveTag = document.getElementById("hudLiveTag");
 
-    // 把后端返回的真实错误信息（FastAPI 的 detail 字段）提取出来，
-    // 避免前端只弹出 "HTTP 500" 而看不到 Gemini 的实际报错。
     async function readError(res) {
       let detail = "";
       try {
@@ -415,8 +565,6 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
       return detail ? `HTTP ${res.status} - ${detail}` : `HTTP ${res.status}`;
     }
 
-    // fetch 本身抛错（TypeError: Failed to fetch）基本只有两种情况：
-    // 后端没启动，或者页面是用 file:// 直接双击打开的。
     function describeNetworkError(err) {
       const msg = (err && err.message) ? err.message : String(err);
       if (err instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(msg)) {
@@ -427,8 +575,6 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
       return msg;
     }
 
-    // 页面打开就自检：后端是否可达、Key 是否读到、用的是哪个模型。
-    // 结果会打在左侧第 3 个标签（Background logs）里，方便一眼定位问题。
     (async () => {
       if (window.location.protocol === "file:") {
         addLog("Warning", "Opened via file:// - all API calls will fail. Run 'python main.py' and open http://127.0.0.1:8000/ instead.", "warn");
@@ -448,9 +594,9 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
       }
     })();
 
-    // 1. Slim Sidebar View Switching (1. Interview & uploads | 2. Quick Demo | 3. Background logs)
+    // 1. Slim Sidebar View Switching (1: Interview | 2: Demo | 3: History | 4: Logs)
     function switchMainView(viewIndex) {
-      const views = [1, 2, 3];
+      const views = [1, 2, 3, 4];
       views.forEach(v => {
         const btn = document.getElementById(`navBtn${v}`);
         const section = document.getElementById(`mainView${v}`);
@@ -462,7 +608,21 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
           section.classList.add("hidden");
         }
       });
+
+      // Show Coach HUD only on Interview (1) and Demo (2); hide on History (3) and Logs (4)
+      const coachCol = document.getElementById("coachHudColumn");
+      if (coachCol) {
+        if (viewIndex === 1 || viewIndex === 2) {
+          coachCol.classList.remove("hidden");
+        } else {
+          coachCol.classList.add("hidden");
+        }
+      }
+
       if (viewIndex === 3) {
+        renderHistoryView();
+      }
+      if (viewIndex === 4) {
         logBadge.classList.add("hidden");
       }
     }
@@ -482,8 +642,8 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
       terminalScreen.appendChild(line);
       terminalScreen.scrollTop = terminalScreen.scrollHeight;
 
-      const view3Active = !document.getElementById("mainView3").classList.contains("hidden");
-      if (!view3Active) {
+      const view4Active = !document.getElementById("mainView4").classList.contains("hidden");
+      if (!view4Active) {
         logBadge.classList.remove("hidden");
       }
     }
@@ -492,7 +652,6 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
       terminalScreen.innerHTML = `<div class="text-slate-500">// Logs cleared. Waiting for actions...</div>`;
     }
 
-    // 3. File Input Helper
     function updateFileLabel(inputId, labelId) {
       const file = document.getElementById(inputId).files[0];
       if (file) {
@@ -501,15 +660,21 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
       }
     }
 
-    // Shortcut: Enter to send
     userInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
-        handleSendMessage(e);
+        handleCustomSendMessage(e);
       }
     });
 
-    // 4. Custom File Upload Initialization (Under Input Box)
+    demoUserInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleDemoSendMessage(e);
+      }
+    });
+
+    // 4. Custom File Upload (View 1)
     async function handleCustomInit(e) {
       e.preventDefault();
       const company = document.getElementById("companyInput").value.trim();
@@ -548,7 +713,7 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
         
         addLog("Backend", `Session started! ID: ${data.session_id}`, "success");
         addLog("Interviewer", `Opening question: "${data.interviewer_reply}"`, "agent");
-        setupSessionUI(data);
+        setupCustomSessionUI(data);
       } catch (err) {
         const reason = describeNetworkError(err);
         addLog("Error", `Initialization failed: ${reason}`, "error");
@@ -559,40 +724,16 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
       }
     }
 
-    // 5. Launch Quick Demo (Page 2)
-    async function startQuickDemo() {
-      const demoBtn = document.getElementById("quickDemoBtn");
-      demoBtn.disabled = true;
-      demoBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Loading case...</span>`;
-
-      addLog("System", "Launching Quick Demo preset (Shopee Supply Chain Analyst)...");
-      addLog("Agent", "Loading the anonymized profile; Gemini is crafting a sharp opening question around the pain points...", "agent");
-
-      try {
-        const res = await fetch(`${API_BASE}/api/demo-preset`, { method: "POST" });
-        if (!res.ok) throw new Error(await readError(res));
-        const data = await res.json();
-
-        addLog("Backend", `Demo preset loaded. Session ID: ${data.session_id}`, "success");
-        addLog("Interviewer", `Opening question: "${data.interviewer_reply}"`, "agent");
-        
-        // Switch back to view 1 (Interview Arena)
-        switchMainView(1);
-        setupSessionUI(data);
-      } catch (err) {
-        const reason = describeNetworkError(err);
-        addLog("Error", `Failed to load demo: ${reason}`, "error");
-        alert("Failed to load the demo.\n\n" + reason);
-      } finally {
-        demoBtn.disabled = false;
-        demoBtn.innerHTML = `<i class="fa-solid fa-play text-xs"></i><span>Load Case &amp; Start Interview</span>`;
-      }
-    }
-
-    // Common Session Setup
-    function setupSessionUI(data) {
+    function setupCustomSessionUI(data) {
       currentSessionId = data.session_id;
+      activeSessionType = "custom";
+      currentCompany = data.company_name || "Custom Company";
+      currentJobTitle = data.job_title || "Custom Role";
+      currentSessionTranscript = [{ role: "interviewer", content: data.interviewer_reply }];
       currentRound = 1;
+      coachFeedbackHistory = [];
+      currentViewingIndex = -1;
+      updateCoachNavControls();
 
       userInput.disabled = false;
       sendBtn.disabled = false;
@@ -601,34 +742,35 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
 
       sessionStatusBox.classList.remove("hidden");
       restartBtn.classList.remove("hidden");
-      headerRoleBadge.textContent = `${data.company_name} - ${data.job_title}`;
+      headerRoleBadge.textContent = `${currentCompany} - ${currentJobTitle}`;
       updateProgressUI("ROUND 1", 20);
 
       chatMessages.innerHTML = "";
       if (emptyPlaceholder) emptyPlaceholder.classList.add("hidden");
 
-      appendMessage("interviewer", data.interviewer_reply);
+      appendMessageTo("interviewer", data.interviewer_reply, chatMessages);
 
       if (data.degraded) {
         addLog("Warning", `Gemini unavailable - offline scripted content in use. Reason: ${data.degraded_reason}`, "warn");
-        appendSystemNotice("AI degraded: Gemini is unavailable. Offline scripted content is used so the demo can continue. Reason: " + data.degraded_reason);
+        appendSystemNoticeTo("AI degraded: Gemini is unavailable. Offline scripted content is used so the demo can continue. Reason: " + data.degraded_reason, chatMessages);
       }
     }
 
-    // 6. Handle Send Candidate Message
-    async function handleSendMessage(e) {
+    async function handleCustomSendMessage(e) {
       if (e) e.preventDefault();
       const message = userInput.value.trim();
       if (!message || !currentSessionId) return;
 
-      appendMessage("user", message);
+      appendMessageTo("user", message, chatMessages);
+      currentSessionTranscript.push({ role: "user", content: message });
+
       userInput.value = "";
       userInput.disabled = true;
       sendBtn.disabled = true;
       thinkingBar.classList.remove("hidden");
 
       addLog("Candidate", `Round ${currentRound} answer: "${message}"`);
-      addLog("Agent", "Triggering dual-agent parallel orchestration: call_interviewer() and call_coach() are running...", "agent");
+      addLog("Agent", "Triggering dual-agent parallel orchestration...", "agent");
 
       try {
         const res = await fetch(`${API_BASE}/api/chat`, {
@@ -644,41 +786,40 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
         const data = await res.json();
         if (data.error) throw new Error(data.error);
 
-        // 1. Update Right-side Coach HUD
         if (data.coach_feedback) {
-          updateCoachHUD(data.coach_feedback);
-          addLog("Coach", `Score: ${data.coach_feedback.score} | Pressure level: ${data.coach_feedback.pressure_level}`, "success");
+          coachFeedbackHistory.push({
+            round: currentRound,
+            feedback: data.coach_feedback
+          });
+          currentViewingIndex = coachFeedbackHistory.length - 1;
+          renderCoachFeedback(data.coach_feedback, currentRound);
+          updateCoachNavControls();
+          addLog("Coach", `Score: ${data.coach_feedback.score} | Pressure: ${data.coach_feedback.pressure_level}`, "success");
           addLog("Coach", `Critique: ${data.coach_feedback.critique}`);
-          addLog("Coach", "STAR rewrite synced to the right panel.");
         }
 
-        // 2. Append Interviewer reply in middle chat stream
-        appendMessage("interviewer", data.interviewer_reply);
+        appendMessageTo("interviewer", data.interviewer_reply, chatMessages);
+        currentSessionTranscript.push({ role: "interviewer", content: data.interviewer_reply });
         addLog("Interviewer", `Interviewer follow-up: "${data.interviewer_reply}"`, "agent");
-
-        if (data.degraded) {
-          addLog("Warning", `Gemini unavailable - offline scripted reply used. Reason: ${data.degraded_reason}`, "warn");
-        }
 
         currentRound++;
         updateProgressUI(data.stage || `ROUND ${currentRound}`, data.stage_progress || (currentRound * 20));
 
         if (data.is_finished) {
           addLog("System", "Round 5 reached. Interview completed successfully!", "success");
-          appendSystemNotice("Interview complete! Review the coach's summary and high-scoring rewrite in the right panel.");
+          appendCompletionBannerTo(chatMessages);
           userInput.disabled = true;
           sendBtn.disabled = true;
-          userInput.placeholder = "Interview ended. Click \"Reset\" at the top to start again.";
+          userInput.placeholder = "Interview ended. Click 'Reset' at the top to start again.";
         } else {
           userInput.disabled = false;
           sendBtn.disabled = false;
           userInput.focus();
         }
-
       } catch (err) {
         const reason = describeNetworkError(err);
         addLog("Error", `Request failed: ${reason}`, "error");
-        appendSystemNotice("Request failed: " + reason);
+        appendSystemNoticeTo("Request failed: " + reason, chatMessages);
         userInput.disabled = false;
         sendBtn.disabled = false;
       } finally {
@@ -686,8 +827,156 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
       }
     }
 
-    // Append Message to Middle Chat Stream
-    function appendMessage(role, text) {
+    // 6. Quick Demo in View 2
+    let demoBriefExpanded = true;
+    function setDemoBriefExpanded(expanded) {
+      demoBriefExpanded = expanded;
+      if (expanded) {
+        demoBriefDetail.classList.remove("hidden");
+        if (briefToggleIcon) briefToggleIcon.className = "fa-solid fa-chevron-up text-[10px]";
+        if (briefToggleText) briefToggleText.textContent = "Hide Case Brief";
+      } else {
+        demoBriefDetail.classList.add("hidden");
+        if (briefToggleIcon) briefToggleIcon.className = "fa-solid fa-chevron-down text-[10px]";
+        if (briefToggleText) briefToggleText.textContent = "Show Case Brief";
+      }
+    }
+
+    function toggleDemoBrief() {
+      setDemoBriefExpanded(!demoBriefExpanded);
+    }
+
+    async function startQuickDemo() {
+      const demoBtn = document.getElementById("quickDemoBtn");
+      demoBtn.disabled = true;
+      demoBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Loading case...</span>`;
+
+      addLog("System", "Launching Quick Demo preset (Shopee Supply Chain Analyst)...");
+
+      try {
+        const res = await fetch(`${API_BASE}/api/demo-preset`, { method: "POST" });
+        if (!res.ok) throw new Error(await readError(res));
+        const data = await res.json();
+
+        addLog("Backend", `Demo preset loaded. Session ID: ${data.session_id}`, "success");
+        addLog("Interviewer", `Opening question: "${data.interviewer_reply}"`, "agent");
+        
+        setupDemoSessionUI(data);
+      } catch (err) {
+        const reason = describeNetworkError(err);
+        addLog("Error", `Failed to load demo: ${reason}`, "error");
+        alert("Failed to load the demo.\n\n" + reason);
+      } finally {
+        demoBtn.disabled = false;
+        demoBtn.innerHTML = `<i class="fa-solid fa-play text-xs"></i><span>Load Case &amp; Start Interview</span>`;
+      }
+    }
+
+    function setupDemoSessionUI(data) {
+      currentSessionId = data.session_id;
+      activeSessionType = "demo";
+      currentCompany = data.company_name || "Shopee";
+      currentJobTitle = data.job_title || "Regional Operations & Supply Chain Analyst";
+      currentSessionTranscript = [{ role: "interviewer", content: data.interviewer_reply }];
+      currentRound = 1;
+      coachFeedbackHistory = [];
+      currentViewingIndex = -1;
+      updateCoachNavControls();
+
+      demoUserInput.disabled = false;
+      demoSendBtn.disabled = false;
+      demoUserInput.placeholder = "Type your response in English (e.g. STAR format)...";
+      demoUserInput.focus();
+
+      sessionStatusBox.classList.remove("hidden");
+      restartBtn.classList.remove("hidden");
+      headerRoleBadge.textContent = `${currentCompany} - ${currentJobTitle}`;
+      updateProgressUI("ROUND 1", 20);
+
+      setDemoBriefExpanded(false);
+      demoRestartBtn.classList.remove("hidden");
+
+      demoChatMessages.innerHTML = "";
+      if (demoEmptyPlaceholder) demoEmptyPlaceholder.classList.add("hidden");
+
+      appendMessageTo("interviewer", data.interviewer_reply, demoChatMessages);
+
+      if (data.degraded) {
+        addLog("Warning", `Gemini unavailable - offline content in use.`, "warn");
+        appendSystemNoticeTo("AI degraded: Offline scripted content is used so demo can continue.", demoChatMessages);
+      }
+    }
+
+    async function handleDemoSendMessage(e) {
+      if (e) e.preventDefault();
+      const message = demoUserInput.value.trim();
+      if (!message || !currentSessionId) return;
+
+      appendMessageTo("user", message, demoChatMessages);
+      currentSessionTranscript.push({ role: "user", content: message });
+
+      demoUserInput.value = "";
+      demoUserInput.disabled = true;
+      demoSendBtn.disabled = true;
+      demoThinkingBar.classList.remove("hidden");
+
+      addLog("Candidate", `Round ${currentRound} answer: "${message}"`);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: currentSessionId,
+            user_message: message
+          })
+        });
+
+        if (!res.ok) throw new Error(await readError(res));
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+
+        if (data.coach_feedback) {
+          coachFeedbackHistory.push({
+            round: currentRound,
+            feedback: data.coach_feedback
+          });
+          currentViewingIndex = coachFeedbackHistory.length - 1;
+          renderCoachFeedback(data.coach_feedback, currentRound);
+          updateCoachNavControls();
+          addLog("Coach", `Score: ${data.coach_feedback.score} | Pressure: ${data.coach_feedback.pressure_level}`, "success");
+        }
+
+        appendMessageTo("interviewer", data.interviewer_reply, demoChatMessages);
+        currentSessionTranscript.push({ role: "interviewer", content: data.interviewer_reply });
+        addLog("Interviewer", `Interviewer follow-up: "${data.interviewer_reply}"`, "agent");
+
+        currentRound++;
+        updateProgressUI(data.stage || `ROUND ${currentRound}`, data.stage_progress || (currentRound * 20));
+
+        if (data.is_finished) {
+          addLog("System", "Round 5 reached. Interview completed successfully!", "success");
+          appendCompletionBannerTo(demoChatMessages);
+          demoUserInput.disabled = true;
+          demoSendBtn.disabled = true;
+          demoUserInput.placeholder = "Interview ended. Click 'Restart Demo' or 'Reset' at the top to start again.";
+        } else {
+          demoUserInput.disabled = false;
+          demoSendBtn.disabled = false;
+          demoUserInput.focus();
+        }
+      } catch (err) {
+        const reason = describeNetworkError(err);
+        addLog("Error", `Request failed: ${reason}`, "error");
+        appendSystemNoticeTo("Request failed: " + reason, demoChatMessages);
+        demoUserInput.disabled = false;
+        demoSendBtn.disabled = false;
+      } finally {
+        demoThinkingBar.classList.add("hidden");
+      }
+    }
+
+    function appendMessageTo(role, text, container) {
       const msgDiv = document.createElement("div");
       msgDiv.className = "flex gap-2.5 items-start";
 
@@ -724,12 +1013,12 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
         `;
       }
 
-      chatMessages.appendChild(msgDiv);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
+      container.appendChild(msgDiv);
+      container.scrollTop = container.scrollHeight;
     }
 
-    // Update Right-Column Coach HUD
-    function updateCoachHUD(feedback) {
+    function renderCoachFeedback(feedback, roundNumber) {
+      if (!feedback) return;
       const score = feedback.score ?? 70;
       hudScore.textContent = score;
 
@@ -749,27 +1038,106 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
       if (pressure === "High") {
         hudPressure.className = "text-lg font-bold text-rose-600 font-mono mt-1";
         hudPressureBadge.className = "text-[10px] px-2 py-0.5 mt-1.5 rounded bg-rose-100 text-rose-700 font-semibold";
-        hudPressureBadge.textContent = "High-Pressure Follow-Up";
+        hudPressureBadge.textContent = `Round ${roundNumber} · High-Pressure`;
       } else if (pressure === "Medium") {
         hudPressure.className = "text-lg font-bold text-amber-600 font-mono mt-1";
         hudPressureBadge.className = "text-[10px] px-2 py-0.5 mt-1.5 rounded bg-amber-100 text-amber-700 font-semibold";
-        hudPressureBadge.textContent = "Deep-Dive Probe";
+        hudPressureBadge.textContent = `Round ${roundNumber} · Deep-Dive`;
       } else {
         hudPressure.className = "text-lg font-bold text-emerald-600 font-mono mt-1";
         hudPressureBadge.className = "text-[10px] px-2 py-0.5 mt-1.5 rounded bg-emerald-100 text-emerald-700 font-semibold";
-        hudPressureBadge.textContent = "Warm-Up";
+        hudPressureBadge.textContent = `Round ${roundNumber} · Warm-Up`;
       }
 
       hudCritique.innerHTML = `<span class="not-italic text-amber-900">"${escapeHtml(feedback.critique || 'No detailed critique yet')}"</span>`;
       hudStarRewrite.textContent = feedback.star_rewrite || "No rewrite yet.";
     }
 
-    function appendSystemNotice(text) {
+    function updateCoachNavControls() {
+      const total = coachFeedbackHistory.length;
+      if (total === 0) {
+        coachPageIndicator.textContent = "--";
+        coachPrevBtn.disabled = true;
+        coachNextBtn.disabled = true;
+        hudLiveTag.className = "text-[10px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200 font-medium";
+        hudLiveTag.innerHTML = `<i class="fa-solid fa-clock text-[9px] mr-1"></i>Waiting`;
+        return;
+      }
+
+      coachPageIndicator.textContent = `R${coachFeedbackHistory[currentViewingIndex].round} (${currentViewingIndex + 1}/${total})`;
+      coachPrevBtn.disabled = (currentViewingIndex <= 0);
+      coachNextBtn.disabled = (currentViewingIndex >= total - 1);
+
+      if (currentViewingIndex === total - 1) {
+        hudLiveTag.className = "text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 font-medium";
+        hudLiveTag.innerHTML = `<i class="fa-solid fa-shield-halved text-[9px] mr-1"></i>Latest`;
+      } else {
+        hudLiveTag.className = "text-[10px] text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200 font-medium";
+        hudLiveTag.innerHTML = `<i class="fa-solid fa-clock-rotate-left text-[9px] mr-1"></i>History`;
+      }
+    }
+
+    function prevCoachFeedback() {
+      if (currentViewingIndex > 0) {
+        currentViewingIndex--;
+        const item = coachFeedbackHistory[currentViewingIndex];
+        renderCoachFeedback(item.feedback, item.round);
+        updateCoachNavControls();
+      }
+    }
+
+    function nextCoachFeedback() {
+      if (currentViewingIndex < coachFeedbackHistory.length - 1) {
+        currentViewingIndex++;
+        const item = coachFeedbackHistory[currentViewingIndex];
+        renderCoachFeedback(item.feedback, item.round);
+        updateCoachNavControls();
+      }
+    }
+
+    // Completion Banner with Save to History button
+    function appendCompletionBannerTo(container) {
+      const div = document.createElement("div");
+      div.className = "my-4 p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 border-2 border-emerald-300 shadow-md";
+      div.innerHTML = `
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i class="fa-solid fa-flag-checkered text-lg"></i>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-sm font-extrabold text-emerald-900 tracking-wide uppercase">All 5 Rounds Completed</span>
+              <span class="text-[10px] bg-emerald-200/80 text-emerald-900 px-2 py-0.5 rounded-full font-bold">Interview Done</span>
+            </div>
+            <p class="text-base font-bold text-slate-800 leading-snug mb-1">
+              🎉 Interview complete! Review the coach's summary and high-scoring rewrite in the right panel.
+            </p>
+            <p class="text-xs text-slate-600 mb-3">
+              💡 Tip: Use the <span class="font-mono font-bold bg-white px-1.5 py-0.5 rounded border border-slate-200 text-indigo-700">◀ / ▶ buttons</span> at the top of the Coach HUD to review each round's score, critique, and STAR benchmark rewrite.
+            </p>
+            <div class="flex flex-wrap items-center gap-2 pt-2.5 border-t border-emerald-200/80">
+              <button id="saveHistoryBtn" onclick="saveCurrentInterviewToHistory(this)" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold text-xs rounded-xl shadow-xs transition flex items-center gap-1.5">
+                <i class="fa-solid fa-bookmark text-[11px]"></i>
+                <span>Save Interview to History</span>
+              </button>
+              <button onclick="switchMainView(3)" class="px-3.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-medium text-xs rounded-xl shadow-2xs transition flex items-center gap-1.5">
+                <i class="fa-solid fa-clock-rotate-left text-[11px] text-indigo-600"></i>
+                <span>View in History</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendSystemNoticeTo(text, container) {
       const div = document.createElement("div");
       div.className = "text-center my-2.5";
       div.innerHTML = `<span class="text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full">${escapeHtml(text)}</span>`;
-      chatMessages.appendChild(div);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
     }
 
     function updateProgressUI(stageText, progress) {
@@ -778,7 +1146,7 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
     }
 
     function resetAll() {
-      if (confirm("Reset the current interview and start over?")) {
+      if (confirm("Reset the interview session and start over?")) {
         window.location.reload();
       }
     }
@@ -792,6 +1160,315 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
     }
+
+    // =========================================================================
+    // 9. SAVED INTERVIEW HISTORY MANAGEMENT (Local Storage)
+    // =========================================================================
+    const HISTORY_STORAGE_KEY = "career_simulator_history_v1";
+
+    function getSavedHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function calculateAvgScore(feedbackList) {
+      if (!feedbackList || feedbackList.length === 0) return 0;
+      const total = feedbackList.reduce((acc, curr) => acc + (curr.feedback?.score || 70), 0);
+      return Math.round(total / feedbackList.length);
+    }
+
+    function saveCurrentInterviewToHistory(btn) {
+      if (!currentSessionId) {
+        alert("No active session to save.");
+        return;
+      }
+
+      const historyList = getSavedHistory();
+      const existingIdx = historyList.findIndex(item => item.id === currentSessionId);
+
+      const record = {
+        id: currentSessionId,
+        type: activeSessionType || "demo",
+        company: currentCompany || "Shopee",
+        role: currentJobTitle || "Regional Operations & Supply Chain Analyst",
+        timestamp: new Date().toLocaleString("en-US", {
+          year: "numeric", month: "short", day: "numeric",
+          hour: "2-digit", minute: "2-digit"
+        }),
+        rounds: coachFeedbackHistory.length || 5,
+        avgScore: calculateAvgScore(coachFeedbackHistory),
+        transcript: [...currentSessionTranscript],
+        coachFeedback: [...coachFeedbackHistory]
+      };
+
+      if (existingIdx >= 0) {
+        historyList[existingIdx] = record;
+      } else {
+        historyList.unshift(record);
+      }
+
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historyList));
+
+      if (btn) {
+        btn.disabled = true;
+        btn.className = "px-3.5 py-1.5 bg-emerald-100 text-emerald-800 font-semibold text-xs rounded-xl border border-emerald-300 flex items-center gap-1.5 cursor-default";
+        btn.innerHTML = `<i class="fa-solid fa-check text-[11px]"></i><span>Saved to History</span>`;
+      }
+
+      addLog("History", `Session "${record.company} - ${record.role}" saved to history.`, "success");
+      renderHistoryView();
+    }
+
+    function renderHistoryView() {
+      const historyList = getSavedHistory();
+      historyCountBadge.textContent = `${historyList.length} Saved`;
+
+      if (historyList.length === 0) {
+        historyListContainer.innerHTML = `
+          <div class="p-4 text-center text-slate-400 space-y-1 my-auto">
+            <i class="fa-solid fa-box-open text-2xl mb-1 text-slate-300"></i>
+            <p class="text-xs font-semibold text-slate-600">No saved interviews</p>
+            <p class="text-[11px] text-slate-400">Finish an interview and click "Save Interview to History".</p>
+          </div>
+        `;
+        historyDetailContainer.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center p-8 text-slate-400 space-y-2">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-700">No Interview Selected</h3>
+            <p class="text-xs text-slate-500 max-w-md leading-relaxed">
+              Complete a simulation in either the Custom Interview tab or Quick Demo tab, and save it to review questions, answers, scores, and coach STAR rewrites anytime.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      if (!selectedHistoryId || !historyList.some(item => item.id === selectedHistoryId)) {
+        selectedHistoryId = historyList[0].id;
+      }
+
+      historyListContainer.innerHTML = "";
+      historyList.forEach(item => {
+        const isSelected = item.id === selectedHistoryId;
+        const card = document.createElement("div");
+        card.className = `p-3 rounded-xl border cursor-pointer transition ${
+          isSelected 
+            ? "bg-indigo-50/80 border-indigo-300 shadow-xs ring-1 ring-indigo-200" 
+            : "bg-white hover:bg-slate-50 border-slate-200"
+        }`;
+        card.onclick = () => selectHistorySession(item.id);
+
+        let scoreBadgeClass = "bg-amber-100 text-amber-800";
+        if (item.avgScore >= 85) scoreBadgeClass = "bg-emerald-100 text-emerald-800";
+        else if (item.avgScore < 70) scoreBadgeClass = "bg-rose-100 text-rose-800";
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-1 mb-1">
+            <div class="font-bold text-xs text-slate-800 truncate flex-1" title="${escapeHtml(item.company)}">
+              ${escapeHtml(item.company)}
+            </div>
+            <button onclick="deleteHistoryItem('${item.id}', event)" title="Delete session"
+              class="text-slate-400 hover:text-rose-600 text-[10px] p-1 rounded hover:bg-slate-200/60 transition">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+          <div class="text-[11px] text-slate-600 truncate mb-2 font-medium">
+            ${escapeHtml(item.role)}
+          </div>
+          <div class="flex items-center justify-between text-[10px]">
+            <span class="font-mono px-1.5 py-0.5 rounded font-bold ${scoreBadgeClass}">
+              ${item.avgScore}/100
+            </span>
+            <span class="text-slate-400 font-mono">
+              ${escapeHtml(item.timestamp.split(',')[0])}
+            </span>
+          </div>
+        `;
+        historyListContainer.appendChild(card);
+      });
+
+      const activeRecord = historyList.find(item => item.id === selectedHistoryId);
+      if (!activeRecord) return;
+
+      renderHistoryDetail(activeRecord);
+    }
+
+    function selectHistorySession(id) {
+      selectedHistoryId = id;
+      renderHistoryView();
+    }
+
+    function renderHistoryDetail(record) {
+      let scoreBadgeClass = "bg-amber-100 text-amber-800 border-amber-200";
+      if (record.avgScore >= 85) scoreBadgeClass = "bg-emerald-100 text-emerald-800 border-emerald-200";
+      else if (record.avgScore < 70) scoreBadgeClass = "bg-rose-100 text-rose-800 border-rose-200";
+
+      let transcriptHtml = "";
+      if (record.transcript && record.transcript.length > 0) {
+        transcriptHtml = record.transcript.map(msg => {
+          if (msg.role === "interviewer") {
+            return `
+              <div class="flex gap-2.5 items-start">
+                <div class="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                  <i class="fa-solid fa-user-tie text-[10px]"></i>
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="text-[11px] font-bold text-rose-600">Interviewer</span>
+                  </div>
+                  <div class="bg-slate-50 border border-slate-200 text-slate-800 text-xs p-2.5 rounded-xl leading-relaxed">
+                    ${escapeHtml(msg.content)}
+                  </div>
+                </div>
+              </div>
+            `;
+          } else {
+            return `
+              <div class="flex gap-2.5 items-start justify-end">
+                <div class="flex-1 text-right">
+                  <div class="flex items-center justify-end gap-1.5 mb-1">
+                    <span class="text-[11px] font-bold text-indigo-600">Candidate (You)</span>
+                  </div>
+                  <div class="inline-block text-left bg-indigo-600 text-white text-xs p-2.5 rounded-xl leading-relaxed shadow-xs max-w-[90%]">
+                    ${escapeHtml(msg.content)}
+                  </div>
+                </div>
+                <div class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-200 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                  <i class="fa-solid fa-user text-[10px]"></i>
+                </div>
+              </div>
+            `;
+          }
+        }).join("");
+      } else {
+        transcriptHtml = `<p class="text-xs text-slate-400 italic">No transcript recorded for this session.</p>`;
+      }
+
+      let coachHtml = "";
+      if (record.coachFeedback && record.coachFeedback.length > 0) {
+        coachHtml = record.coachFeedback.map(item => {
+          const fb = item.feedback || {};
+          let pBadgeClass = "bg-amber-100 text-amber-700";
+          if (fb.pressure_level === "High") pBadgeClass = "bg-rose-100 text-rose-700";
+          else if (fb.pressure_level === "Low") pBadgeClass = "bg-emerald-100 text-emerald-700";
+
+          return `
+            <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2 shadow-2xs">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold font-mono text-xs text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
+                    Round ${item.round}
+                  </span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded font-mono ${pBadgeClass}">
+                    ${escapeHtml(fb.pressure_level || "Medium")} Pressure
+                  </span>
+                </div>
+                <div class="flex items-baseline gap-1">
+                  <span class="text-sm font-extrabold text-slate-800 font-mono">${fb.score ?? "--"}</span>
+                  <span class="text-[10px] text-slate-400">/100</span>
+                </div>
+              </div>
+
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 block mb-0.5">
+                  <i class="fa-solid fa-bullseye mr-1 text-amber-500"></i>Coach Critique:
+                </span>
+                <p class="text-xs text-slate-700 italic bg-amber-50/50 p-2 rounded-lg border border-amber-100/80">
+                  "${escapeHtml(fb.critique || "No critique available")}"
+                </p>
+              </div>
+
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-700 block mb-0.5">
+                  <i class="fa-solid fa-wand-magic-sparkles mr-1 text-indigo-600"></i>STAR Benchmark Rewrite:
+                </span>
+                <p class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-200 leading-relaxed whitespace-pre-wrap">
+                  ${escapeHtml(fb.star_rewrite || "No rewrite available")}
+                </p>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        coachHtml = `<p class="text-xs text-slate-400 italic">No coach feedback stored for this session.</p>`;
+      }
+
+      historyDetailContainer.innerHTML = `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs mb-4">
+          <div>
+            <div class="flex items-center gap-2 mb-0.5">
+              <h3 class="text-sm font-bold text-slate-900">${escapeHtml(record.company)}</h3>
+              <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 font-semibold">
+                ${escapeHtml(record.type || "Interview")}
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 font-medium">${escapeHtml(record.role)}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5 font-mono"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(record.timestamp)}</p>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="text-center bg-white border border-slate-200 px-3 py-1.5 rounded-xl shadow-2xs">
+              <span class="text-[10px] text-slate-400 block font-medium">Avg Score</span>
+              <span class="text-base font-extrabold font-mono text-slate-800">${record.avgScore}/100</span>
+            </div>
+            <div class="text-center bg-white border border-slate-200 px-3 py-1.5 rounded-xl shadow-2xs">
+              <span class="text-[10px] text-slate-400 block font-medium">Completed</span>
+              <span class="text-base font-extrabold font-mono text-indigo-600">${record.rounds} Rounds</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
+              <i class="fa-solid fa-comments text-indigo-600 text-xs"></i>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800">Full Dialogue Transcript</h4>
+            </div>
+            <div class="space-y-3 max-h-[560px] overflow-y-auto pr-1 select-text">
+              ${transcriptHtml}
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center gap-1.5 border-b border-slate-200 pb-1.5">
+              <i class="fa-solid fa-graduation-cap text-indigo-600 text-xs"></i>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800">Coach Feedback by Round</h4>
+            </div>
+            <div class="space-y-3 max-h-[560px] overflow-y-auto pr-1 select-text">
+              ${coachHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function deleteHistoryItem(id, e) {
+      if (e) e.stopPropagation();
+      if (!confirm("Delete this saved interview from history?")) return;
+
+      let historyList = getSavedHistory();
+      historyList = historyList.filter(item => item.id !== id);
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historyList));
+
+      if (selectedHistoryId === id) {
+        selectedHistoryId = historyList.length > 0 ? historyList[0].id : null;
+      }
+      renderHistoryView();
+    }
+
+    function clearAllHistory() {
+      if (!confirm("Clear all saved interview sessions from browser storage?")) return;
+      localStorage.removeItem(HISTORY_STORAGE_KEY);
+      selectedHistoryId = null;
+      renderHistoryView();
+    }
   </script>
+
 </body>
 </html>
