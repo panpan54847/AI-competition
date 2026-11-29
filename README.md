@@ -21,7 +21,7 @@ The FastAPI backend opens a session and tracks its round and transcript. For eac
 
 1. Create a virtual environment with `python -m venv venv`. Activate it with `.\venv\Scripts\Activate.ps1` in Windows PowerShell, or `source venv/bin/activate` on macOS/Linux.
 2. Run `python -m pip install -r requirements.txt`. Set `GEMINI_API_KEY` in your local environment or an untracked `.env` file. The API needs access to the model configured in `agents.py`, including for Quick Demo.
-3. Run `python -m uvicorn main:app --host 127.0.0.1 --port 8000`, then open [the local API docs](http://127.0.0.1:8000/docs).
+3. Run `python main.py` (equivalent to `python -m uvicorn main:app --host 127.0.0.1 --port 8000`), then open [the web UI](http://127.0.0.1:8000/) or [the local API docs](http://127.0.0.1:8000/docs). The web UI is `index.html`, served by the backend; opening the file directly only renders the static page and cannot reach the API.
 
 | Route | Input and output |
 | --- | --- |

@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career Simulator - Gemini Dual-Agent Interview Simulator</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f5f7ff',
+              100: '#ebf0fe',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f8fafc;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .pulse-dot {
+      animation: pulseAnim 2s infinite ease-in-out;
+    }
+    @keyframes pulseAnim {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-800 min-h-screen flex flex-col font-sans antialiased overflow-x-hidden">
+
+  <!-- TOP HEADER -->
+  <header class="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-5 py-2.5 flex items-center justify-between shadow-2xs">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-100">
+        <i class="fa-solid fa-graduation-cap text-sm"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-xs font-bold text-slate-900 tracking-tight">Career Simulator</h1>
+          <span class="text-[9px] font-semibold px-1.5 py-0.2 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">Gemini Dual-Agent</span>
+        </div>
+        <p class="text-[10px] text-slate-400">Strict Business Interviewer × Invisible STAR Career Coach</p>
+      </div>
+    </div>
+
+    <!-- Active Interview Status Indicator -->
+    <div class="flex items-center gap-3">
+      <div id="sessionStatusBox" class="hidden flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1 text-xs">
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-400 text-[11px]">Target:</span>
+          <span id="headerRoleBadge" class="font-semibold text-slate-700 text-[11px]">Shopee Operations</span>
+        </div>
+        <div class="h-3 w-px bg-slate-200"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-400 text-[11px]">Stage:</span>
+          <span id="headerStageBadge" class="font-bold font-mono text-indigo-600 text-[11px]">ROUND 1</span>
+        </div>
+        <div class="w-16 bg-slate-200 h-1.5 rounded-full overflow-hidden">
+          <div id="headerProgressBar" class="bg-indigo-600 h-full w-[20%] transition-all duration-500"></div>
+        </div>
+      </div>
+
+      <button id="restartBtn" onclick="resetAll()" class="hidden px-2.5 py-1 text-xs text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition flex items-center gap-1">
+        <i class="fa-solid fa-rotate-left text-[10px]"></i>
+        <span>Reset</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE: SLIM SIDEBAR + CHAT ARENA + RIGHT COACH HUD -->
+  <main class="flex-1 max-w-[1900px] w-full mx-auto p-3 md:p-4 flex gap-3.5 h-[calc(100vh-60px)]">
+
+    <!-- 1. SLIM LEFT ICON SIDEBAR (minimal footprint, micro icon navigation only) -->
+    <aside class="w-14 bg-slate-50 border border-slate-200 rounded-2xl p-2 flex flex-col items-center justify-between shadow-2xs shrink-0">
+      
+      <!-- Top Navigation Icons -->
+      <div class="flex flex-col gap-2 w-full items-center">
+        <!-- Tab 1: Main interview chat & uploads (active by default) -->
+        <button id="navBtn1" onclick="switchMainView(1)" title="Interview & Materials"
+          class="w-10 h-10 rounded-xl transition flex flex-col items-center justify-center gap-0.5 bg-white text-indigo-600 shadow-xs border border-slate-200">
+          <i class="fa-solid fa-comments text-xs"></i>
+          <span class="text-[9px] font-semibold">Interview</span>
+        </button>
+
+        <!-- Tab 2: Quick Demo -->
+        <button id="navBtn2" onclick="switchMainView(2)" title="Quick Demo Presets"
+          class="w-10 h-10 rounded-xl transition flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-900 hover:bg-white/80">
+          <i class="fa-solid fa-bolt text-xs"></i>
+          <span class="text-[9px] font-semibold">Demo</span>
+        </button>
+
+        <!-- Tab 3: Background logs -->
+        <button id="navBtn3" onclick="switchMainView(3)" title="Agent Reasoning & Orchestration Logs"
+          class="w-10 h-10 rounded-xl transition flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-900 hover:bg-white/80 relative">
+          <i class="fa-solid fa-terminal text-xs"></i>
+          <span class="text-[9px] font-semibold">Logs</span>
+          <span id="logBadge" class="w-2 h-2 rounded-full bg-emerald-500 absolute top-1.5 right-1.5 hidden"></span>
+        </button>
+      </div>
+
+      <!-- Bottom Info -->
+      <div class="text-center">
+        <span class="text-[9px] text-slate-400 font-mono">v1.0</span>
+      </div>
+    </aside>
+
+    <!-- 2. MIDDLE COLUMN: main conversation area (switch between interview / quick demo / logs in one viewport) -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- ================= VIEW 1: MAIN INTERVIEW (chat stream + compact upload bar under the input) ================= -->
+      <section id="mainView1" class="flex-1 flex flex-col bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden relative">
+        
+        <!-- Arena Header -->
+        <div class="px-5 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-2 h-2 rounded-full bg-rose-500 pulse-dot"></div>
+            <div>
+              <h2 class="text-xs font-bold text-slate-900 tracking-wide uppercase">INTERVIEWER ARENA</h2>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200 font-medium">
+            English Only
+          </span>
+        </div>
+
+        <!-- Messages Stream -->
+        <div id="chatMessages" class="flex-1 p-5 space-y-4 overflow-y-auto select-text">
+          <!-- Empty Placeholder -->
+          <div id="emptyChatPlaceholder" class="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mb-2.5 text-slate-400">
+              <i class="fa-solid fa-comments text-xl"></i>
+            </div>
+            <h4 class="text-xs font-bold text-slate-700 mb-1">Interview Not Started</h4>
+            <p class="text-xs text-slate-500 max-w-sm leading-relaxed">
+              Upload your materials in the compact panel below, or click the <span class="text-indigo-600 font-semibold cursor-pointer" onclick="switchMainView(2)">Demo icon</span> in the left sidebar to start with one click.
+            </p>
+          </div>
+        </div>
+
+        <!-- Thinking Indicator -->
+        <div id="thinkingBar" class="hidden px-5 py-2 bg-indigo-50/70 border-t border-indigo-100 flex items-center gap-2 text-xs text-indigo-700">
+          <div class="w-2 h-2 rounded-full bg-indigo-600 animate-ping"></div>
+          <span class="font-medium text-[11px]">Interviewer is drafting a question while the coach scores in parallel...</span>
+        </div>
+
+        <!-- Candidate Chat Input Area -->
+        <div class="px-4 py-2.5 bg-slate-50/70 border-t border-slate-200">
+          <form id="chatForm" onsubmit="handleSendMessage(event)" class="relative flex items-center gap-2">
+            <textarea id="userInput" rows="2" placeholder="Interview not started. Upload materials below or click Demo in the left sidebar..."
+              disabled
+              class="w-full bg-white border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 rounded-xl px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none resize-none transition disabled:opacity-60 disabled:bg-slate-100 disabled:cursor-not-allowed"></textarea>
+            <button type="submit" id="sendBtn" disabled
+              class="h-9 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-medium text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-paper-plane text-xs"></i>
+              <span>Send</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- ================= COMPACT UPLOAD BAR UNDER THE INPUT (minimal footprint) ================= -->
+        <div class="border-t border-slate-200 bg-white px-4 py-2 text-xs">
+          <form id="customForm" onsubmit="handleCustomInit(event)" class="flex flex-wrap items-center gap-2">
+            
+            <!-- Company -->
+            <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
+              <i class="fa-solid fa-building text-slate-400 text-[10px]"></i>
+              <input type="text" id="companyInput" placeholder="Company (e.g. Google)" required
+                class="bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none w-28">
+            </div>
+
+            <!-- Job Title -->
+            <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
+              <i class="fa-solid fa-briefcase text-slate-400 text-[10px]"></i>
+              <input type="text" id="jobTitleInput" placeholder="Job title (e.g. PM)" required
+                class="bg-transparent text-xs text-slate-800 placeholder-slate-400 focus:outline-none w-28">
+            </div>
+
+            <!-- Resume PDF Button -->
+            <div onclick="document.getElementById('resumeFileInput').click()"
+              class="flex items-center gap-1 bg-slate-50 hover:bg-indigo-50/50 border border-slate-200 hover:border-indigo-300 rounded-lg px-2.5 py-1 cursor-pointer transition">
+              <i class="fa-solid fa-file-arrow-up text-indigo-600 text-[10px]"></i>
+              <span id="resumeFileName" class="text-slate-600 text-[11px] max-w-[90px] truncate">Upload Resume PDF</span>
+              <input type="file" id="resumeFileInput" accept=".pdf" class="hidden" onchange="updateFileLabel('resumeFileInput', 'resumeFileName')">
+            </div>
+
+            <!-- JD PDF Button -->
+            <div onclick="document.getElementById('jdFileInput').click()"
+              class="flex items-center gap-1 bg-slate-50 hover:bg-indigo-50/50 border border-slate-200 hover:border-indigo-300 rounded-lg px-2.5 py-1 cursor-pointer transition">
+              <i class="fa-solid fa-file-contract text-indigo-600 text-[10px]"></i>
+              <span id="jdFileName" class="text-slate-600 text-[11px] max-w-[90px] truncate">Upload JD PDF</span>
+              <input type="file" id="jdFileInput" accept=".pdf" class="hidden" onchange="updateFileLabel('jdFileInput', 'jdFileName')">
+            </div>
+
+            <!-- Submit Init Button -->
+            <button type="submit" id="submitUploadBtn" class="ml-auto px-3 py-1 bg-slate-800 hover:bg-indigo-600 active:scale-95 text-white font-medium text-[11px] rounded-lg transition flex items-center gap-1">
+              <i class="fa-solid fa-circle-play text-[10px]"></i>
+              <span>Start Interview</span>
+            </button>
+          </form>
+        </div>
+
+      </section>
+
+      <!-- ================= VIEW 2: QUICK DEMO PAGE ================= -->
+      <section id="mainView2" class="hidden flex-1 flex flex-col bg-white border border-slate-200 rounded-2xl shadow-sm p-6 overflow-y-auto">
+        <div class="max-w-2xl mx-auto w-full space-y-4 my-auto">
+          <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-amber-500"></i> One-Click Quick Demo (No Setup)
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Built for final-round demos and live judging: skip file uploads and jump straight into a full dual-agent session.</p>
+            </div>
+            <span class="text-[10px] bg-emerald-50 text-emerald-700 font-mono font-medium border border-emerald-200 px-2 py-0.5 rounded-full">Zero Privacy Leakage (PNC)</span>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3.5 text-xs">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-600 flex items-center justify-center font-bold text-base">
+                S
+              </div>
+              <div>
+                <h4 class="font-bold text-slate-800 text-sm">Shopee (Southeast Asian Cross-Border E-Commerce Leader)</h4>
+                <p class="text-xs text-slate-500">Regional Operations & Supply Chain Analyst</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 space-y-2 text-xs">
+              <div>
+                <span class="font-semibold text-slate-700">Anonymized Profile:</span>
+                <span class="text-slate-600">Alex Tan, final-year student with internship experience in cross-border logistics sorting optimization and Python/Excel demand-forecasting modeling skills.</span>
+              </div>
+              <div>
+                <span class="font-semibold text-slate-700">Business Pain Points:</span>
+                <span class="text-slate-600">Diagnose bottlenecks across multi-stage automated sorting hubs and drive aggressive cost reduction while protecting next-day delivery SLAs.</span>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 text-xs">
+              <span class="font-semibold text-indigo-700 block mb-1">Company Intelligence (Triggered at Stage 2):</span>
+              <span class="text-slate-600 leading-relaxed">Increasing investment in automated sorting centers in Malaysia and Thailand to lower cost-per-order while guaranteeing next-day delivery SLAs; responding to rising regional ocean freight pressure.</span>
+            </div>
+          </div>
+
+          <button id="quickDemoBtn" onclick="startQuickDemo()" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-medium text-xs rounded-xl shadow-md shadow-indigo-100 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-play text-xs"></i>
+            <span>Load Case &amp; Start Interview</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 3: BACKGROUND LOGS ================= -->
+      <section id="mainView3" class="hidden flex-1 flex flex-col bg-white border border-slate-200 rounded-2xl shadow-sm p-4 overflow-hidden">
+        <div class="border-b border-slate-200 pb-2.5 mb-3 flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-terminal text-slate-700"></i> Agent Reasoning &amp; Orchestration Logs
+            </h2>
+            <p class="text-[10px] text-slate-400">Track dual-agent parallel calls, state-machine progression, and scoring in real time</p>
+          </div>
+          <button onclick="clearLogs()" class="text-xs text-slate-400 hover:text-slate-600 px-2 py-1 rounded hover:bg-slate-100 transition">
+            Clear Logs
+          </button>
+        </div>
+
+        <div id="terminalScreen" class="flex-1 bg-slate-900 rounded-xl p-4 font-mono text-xs text-slate-300 leading-relaxed overflow-y-auto space-y-2 select-text shadow-inner">
+          <div class="text-slate-500">// System ready. Waiting for session initialization...</div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- 3. RIGHT COLUMN: coach evaluation panel (fixed at 400px to the right of the chat) -->
+    <section class="w-[390px] flex flex-col gap-3 shrink-0">
+
+      <!-- Coach Score & Pressure Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
+            <h2 class="text-xs font-bold text-slate-900 tracking-wider uppercase">STEALTH COACH HUD</h2>
+          </div>
+          <span class="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 font-medium">
+            <i class="fa-solid fa-shield-halved text-[9px] mr-1"></i>Live Stealth Evaluation
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <!-- Answer Score -->
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex flex-col items-center justify-center">
+            <span class="text-[11px] font-semibold text-slate-500 mb-1">Answer Score</span>
+            <div class="flex items-baseline gap-1">
+              <span id="hudScore" class="text-2xl font-extrabold text-slate-800 font-mono">--</span>
+              <span class="text-xs text-slate-400">/100</span>
+            </div>
+            <span id="hudScoreBadge" class="text-[10px] px-2 py-0.5 mt-1.5 rounded bg-slate-200/70 text-slate-600 font-medium">Awaiting Answer</span>
+          </div>
+
+          <!-- Pressure Index -->
+          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex flex-col items-center justify-center">
+            <span class="text-[11px] font-semibold text-slate-500 mb-1">Interview Pressure Index</span>
+            <span id="hudPressure" class="text-lg font-bold text-slate-700 font-mono mt-1">--</span>
+            <span id="hudPressureBadge" class="text-[10px] px-2 py-0.5 mt-1.5 rounded bg-slate-200/70 text-slate-600 font-medium">Round 1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coach's Critique Box -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex flex-col">
+        <div class="flex items-center gap-1.5 mb-2">
+          <i class="fa-solid fa-bullseye text-amber-500 text-xs"></i>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">Sharp One-Line Critique</h3>
+        </div>
+        <div id="hudCritique" class="text-xs text-amber-950 leading-relaxed bg-amber-50/70 border border-amber-200/80 rounded-xl p-3 min-h-[60px] flex items-center italic font-medium">
+          "The candidate has not answered yet. Once an answer arrives, the coach will flag missing metrics and logical gaps."
+        </div>
+      </div>
+
+      <!-- High-Scoring STAR Rewrite Box -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex-1 flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-wand-magic-sparkles text-indigo-600 text-xs"></i>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">STAR Gold-Standard Rewrite</h3>
+          </div>
+          <span class="text-[10px] font-mono text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 font-medium">STAR Method</span>
+        </div>
+        <div class="flex-1 bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex flex-col overflow-y-auto">
+          <p id="hudStarRewrite" class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap select-text font-normal">
+No rewrite yet. The career coach agent will rebuild a high-scoring example from your answer using Situation, Task, Action, and a quantified business Result.
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+    let currentSessionId = null;
+    let currentRound = 1;
+
+    // Elements
+    const chatMessages = document.getElementById("chatMessages");
+    const emptyPlaceholder = document.getElementById("emptyChatPlaceholder");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const thinkingBar = document.getElementById("thinkingBar");
+    const sessionStatusBox = document.getElementById("sessionStatusBox");
+    const headerRoleBadge = document.getElementById("headerRoleBadge");
+    const headerStageBadge = document.getElementById("headerStageBadge");
+    const headerProgressBar = document.getElementById("headerProgressBar");
+    const restartBtn = document.getElementById("restartBtn");
+    const terminalScreen = document.getElementById("terminalScreen");
+    const logBadge = document.getElementById("logBadge");
+
+    // Coach HUD Elements (Right Column)
+    const hudScore = document.getElementById("hudScore");
+    const hudScoreBadge = document.getElementById("hudScoreBadge");
+    const hudPressure = document.getElementById("hudPressure");
+    const hudPressureBadge = document.getElementById("hudPressureBadge");
+    const hudCritique = document.getElementById("hudCritique");
+    const hudStarRewrite = document.getElementById("hudStarRewrite");
+
+    // 1. Slim Sidebar View Switching (1. Interview & uploads | 2. Quick Demo | 3. Background logs)
+    function switchMainView(viewIndex) {
+      const views = [1, 2, 3];
+      views.forEach(v => {
+        const btn = document.getElementById(`navBtn${v}`);
+        const section = document.getElementById(`mainView${v}`);
+        if (v === viewIndex) {
+          btn.className = "w-10 h-10 rounded-xl transition flex flex-col items-center justify-center gap-0.5 bg-white text-indigo-600 shadow-xs border border-slate-200";
+          section.classList.remove("hidden");
+        } else {
+          btn.className = "w-10 h-10 rounded-xl transition flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-slate-900 hover:bg-white/80";
+          section.classList.add("hidden");
+        }
+      });
+      if (viewIndex === 3) {
+        logBadge.classList.add("hidden");
+      }
+    }
+
+    // 2. Logging
+    function addLog(source, message, type = "info") {
+      const now = new Date().toLocaleTimeString();
+      let color = "text-slate-300";
+      if (type === "success") color = "text-emerald-400";
+      if (type === "warn") color = "text-amber-400";
+      if (type === "error") color = "text-rose-400";
+      if (type === "agent") color = "text-indigo-400";
+
+      const line = document.createElement("div");
+      line.className = "font-mono text-xs leading-relaxed break-words";
+      line.innerHTML = `<span class="text-slate-500">[${now}]</span> <span class="font-semibold ${color}">[${source}]</span> <span class="text-slate-200">${escapeHtml(message)}</span>`;
+      terminalScreen.appendChild(line);
+      terminalScreen.scrollTop = terminalScreen.scrollHeight;
+
+      const view3Active = !document.getElementById("mainView3").classList.contains("hidden");
+      if (!view3Active) {
+        logBadge.classList.remove("hidden");
+      }
+    }
+
+    function clearLogs() {
+      terminalScreen.innerHTML = `<div class="text-slate-500">// Logs cleared. Waiting for actions...</div>`;
+    }
+
+    // 3. File Input Helper
+    function updateFileLabel(inputId, labelId) {
+      const file = document.getElementById(inputId).files[0];
+      if (file) {
+        document.getElementById(labelId).textContent = file.name;
+        document.getElementById(labelId).classList.add("text-indigo-600", "font-semibold");
+      }
+    }
+
+    // Shortcut: Enter to send
+    userInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSendMessage(e);
+      }
+    });
+
+    // 4. Custom File Upload Initialization (Under Input Box)
+    async function handleCustomInit(e) {
+      e.preventDefault();
+      const company = document.getElementById("companyInput").value.trim();
+      const role = document.getElementById("jobTitleInput").value.trim();
+      const resumeFile = document.getElementById("resumeFileInput").files[0];
+      const jdFile = document.getElementById("jdFileInput").files[0];
+
+      if (!resumeFile || !jdFile) {
+        alert("Please select both a resume PDF and a JD PDF.");
+        return;
+      }
+
+      addLog("System", `Materials uploaded: company=${company}, role=${role}`);
+      addLog("System", `Resume: ${resumeFile.name} | JD: ${jdFile.name}`);
+      addLog("Agent", "Analyzing the PDFs and job requirements, drafting the opening question...", "agent");
+
+      const submitBtn = document.getElementById("submitUploadBtn");
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Initializing...</span>`;
+
+      const formData = new FormData();
+      formData.append("company_name", company);
+      formData.append("job_title", role);
+      formData.append("resume_file", resumeFile);
+      formData.append("jd_file", jdFile);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/init-session`, {
+          method: "POST",
+          body: formData
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        data.company_name = company;
+        data.job_title = role;
+        
+        addLog("Backend", `Session started! ID: ${data.session_id}`, "success");
+        addLog("Interviewer", `Opening question: "${data.interviewer_reply}"`, "agent");
+        setupSessionUI(data);
+      } catch (err) {
+        addLog("Error", `Initialization failed: ${err.message}`, "error");
+        alert("Upload and initialization failed. Make sure the backend is running at http://127.0.0.1:8000\nError: " + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<i class="fa-solid fa-circle-play text-[10px]"></i><span>Start Interview</span>`;
+      }
+    }
+
+    // 5. Launch Quick Demo (Page 2)
+    async function startQuickDemo() {
+      const demoBtn = document.getElementById("quickDemoBtn");
+      demoBtn.disabled = true;
+      demoBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Loading case...</span>`;
+
+      addLog("System", "Launching Quick Demo preset (Shopee Supply Chain Analyst)...");
+      addLog("Agent", "Loading the anonymized profile; Gemini is crafting a sharp opening question around the pain points...", "agent");
+
+      try {
+        const res = await fetch(`${API_BASE}/api/demo-preset`, { method: "POST" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        addLog("Backend", `Demo preset loaded. Session ID: ${data.session_id}`, "success");
+        addLog("Interviewer", `Opening question: "${data.interviewer_reply}"`, "agent");
+        
+        // Switch back to view 1 (Interview Arena)
+        switchMainView(1);
+        setupSessionUI(data);
+      } catch (err) {
+        addLog("Error", `Failed to load demo: ${err.message}`, "error");
+        alert("Failed to load the demo. Make sure the backend is running at http://127.0.0.1:8000\nError: " + err.message);
+      } finally {
+        demoBtn.disabled = false;
+        demoBtn.innerHTML = `<i class="fa-solid fa-play text-xs"></i><span>Load Case &amp; Start Interview</span>`;
+      }
+    }
+
+    // Common Session Setup
+    function setupSessionUI(data) {
+      currentSessionId = data.session_id;
+      currentRound = 1;
+
+      userInput.disabled = false;
+      sendBtn.disabled = false;
+      userInput.placeholder = "Please answer in English...";
+      userInput.focus();
+
+      sessionStatusBox.classList.remove("hidden");
+      restartBtn.classList.remove("hidden");
+      headerRoleBadge.textContent = `${data.company_name} - ${data.job_title}`;
+      updateProgressUI("ROUND 1", 20);
+
+      chatMessages.innerHTML = "";
+      if (emptyPlaceholder) emptyPlaceholder.classList.add("hidden");
+
+      appendMessage("interviewer", data.interviewer_reply);
+    }
+
+    // 6. Handle Send Candidate Message
+    async function handleSendMessage(e) {
+      if (e) e.preventDefault();
+      const message = userInput.value.trim();
+      if (!message || !currentSessionId) return;
+
+      appendMessage("user", message);
+      userInput.value = "";
+      userInput.disabled = true;
+      sendBtn.disabled = true;
+      thinkingBar.classList.remove("hidden");
+
+      addLog("Candidate", `Round ${currentRound} answer: "${message}"`);
+      addLog("Agent", "Triggering dual-agent parallel orchestration: call_interviewer() and call_coach() are running...", "agent");
+
+      try {
+        const res = await fetch(`${API_BASE}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: currentSessionId,
+            user_message: message
+          })
+        });
+
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        // 1. Update Right-side Coach HUD
+        if (data.coach_feedback) {
+          updateCoachHUD(data.coach_feedback);
+          addLog("Coach", `Score: ${data.coach_feedback.score} | Pressure level: ${data.coach_feedback.pressure_level}`, "success");
+          addLog("Coach", `Critique: ${data.coach_feedback.critique}`);
+          addLog("Coach", "STAR rewrite synced to the right panel.");
+        }
+
+        // 2. Append Interviewer reply in middle chat stream
+        appendMessage("interviewer", data.interviewer_reply);
+        addLog("Interviewer", `Interviewer follow-up: "${data.interviewer_reply}"`, "agent");
+
+        currentRound++;
+        updateProgressUI(data.stage || `ROUND ${currentRound}`, data.stage_progress || (currentRound * 20));
+
+        if (data.is_finished) {
+          addLog("System", "Round 5 reached. Interview completed successfully!", "success");
+          appendSystemNotice("Interview complete! Review the coach's summary and high-scoring rewrite in the right panel.");
+          userInput.disabled = true;
+          sendBtn.disabled = true;
+          userInput.placeholder = "Interview ended. Click \"Reset\" at the top to start again.";
+        } else {
+          userInput.disabled = false;
+          sendBtn.disabled = false;
+          userInput.focus();
+        }
+
+      } catch (err) {
+        addLog("Error", `Request failed: ${err.message}`, "error");
+        appendSystemNotice("Connection error: " + err.message);
+        userInput.disabled = false;
+        sendBtn.disabled = false;
+      } finally {
+        thinkingBar.classList.add("hidden");
+      }
+    }
+
+    // Append Message to Middle Chat Stream
+    function appendMessage(role, text) {
+      const msgDiv = document.createElement("div");
+      msgDiv.className = "flex gap-2.5 items-start";
+
+      if (role === "interviewer") {
+        msgDiv.innerHTML = `
+          <div class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0 shadow-2xs">
+            <i class="fa-solid fa-user-tie text-[11px]"></i>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="text-xs font-bold text-rose-600">Interviewer</span>
+              <span class="text-[9px] text-slate-400 font-mono">Stage Directive</span>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 text-slate-800 text-xs p-3 rounded-2xl rounded-tl-none leading-relaxed shadow-2xs">
+              ${escapeHtml(text)}
+            </div>
+          </div>
+        `;
+      } else {
+        msgDiv.className = "flex gap-2.5 items-start justify-end";
+        msgDiv.innerHTML = `
+          <div class="flex-1 text-right">
+            <div class="flex items-center justify-end gap-1.5 mb-1">
+              <span class="text-[9px] text-slate-400 font-mono">Candidate</span>
+              <span class="text-xs font-bold text-indigo-600">You</span>
+            </div>
+            <div class="inline-block text-left bg-indigo-600 text-white text-xs p-3 rounded-2xl rounded-tr-none leading-relaxed shadow-sm max-w-[88%]">
+              ${escapeHtml(text)}
+            </div>
+          </div>
+          <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-200 flex items-center justify-center shrink-0 shadow-2xs">
+            <i class="fa-solid fa-user text-[11px]"></i>
+          </div>
+        `;
+      }
+
+      chatMessages.appendChild(msgDiv);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // Update Right-Column Coach HUD
+    function updateCoachHUD(feedback) {
+      const score = feedback.score ?? 70;
+      hudScore.textContent = score;
+
+      if (score >= 85) {
+        hudScoreBadge.className = "text-[10px] px-2 py-0.5 mt-1.5 rounded bg-emerald-100 text-emerald-800 font-semibold";
+        hudScoreBadge.textContent = "Strong Answer";
+      } else if (score >= 70) {
+        hudScoreBadge.className = "text-[10px] px-2 py-0.5 mt-1.5 rounded bg-amber-100 text-amber-800 font-semibold";
+        hudScoreBadge.textContent = "Passable";
+      } else {
+        hudScoreBadge.className = "text-[10px] px-2 py-0.5 mt-1.5 rounded bg-rose-100 text-rose-800 font-semibold";
+        hudScoreBadge.textContent = "Needs Work";
+      }
+
+      const pressure = feedback.pressure_level || "Medium";
+      hudPressure.textContent = pressure;
+      if (pressure === "High") {
+        hudPressure.className = "text-lg font-bold text-rose-600 font-mono mt-1";
+        hudPressureBadge.className = "text-[10px] px-2 py-0.5 mt-1.5 rounded bg-rose-100 text-rose-700 font-semibold";
+        hudPressureBadge.textContent = "High-Pressure Follow-Up";
+      } else if (pressure === "Medium") {
+        hudPressure.className = "text-lg font-bold text-amber-600 font-mono mt-1";
+        hudPressureBadge.className = "text-[10px] px-2 py-0.5 mt-1.5 rounded bg-amber-100 text-amber-700 font-semibold";
+        hudPressureBadge.textContent = "Deep-Dive Probe";
+      } else {
+        hudPressure.className = "text-lg font-bold text-emerald-600 font-mono mt-1";
+        hudPressureBadge.className = "text-[10px] px-2 py-0.5 mt-1.5 rounded bg-emerald-100 text-emerald-700 font-semibold";
+        hudPressureBadge.textContent = "Warm-Up";
+      }
+
+      hudCritique.innerHTML = `<span class="not-italic text-amber-900">"${escapeHtml(feedback.critique || 'No detailed critique yet')}"</span>`;
+      hudStarRewrite.textContent = feedback.star_rewrite || "No rewrite yet.";
+    }
+
+    function appendSystemNotice(text) {
+      const div = document.createElement("div");
+      div.className = "text-center my-2.5";
+      div.innerHTML = `<span class="text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full">${escapeHtml(text)}</span>`;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function updateProgressUI(stageText, progress) {
+      headerStageBadge.textContent = stageText;
+      headerProgressBar.style.width = `${Math.min(progress, 100)}%`;
+    }
+
+    function resetAll() {
+      if (confirm("Reset the current interview and start over?")) {
+        window.location.reload();
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>

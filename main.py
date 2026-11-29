@@ -1,10 +1,14 @@
 import uuid
+from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from agents import generate_opening, run_dual_agents_step
 # 等成员 B 写好 tools.py 后，取消下面这行的注释：
 # from tools import extract_pdf_from_memory, fetch_company_intel
+
+BASE_DIR = Path(__file__).resolve().parent
 
 app = FastAPI(title="Career Simulator Gemini Multi-Agent API")
 
@@ -22,6 +26,11 @@ SESSIONS = {}
 class ChatRequest(BaseModel):
     session_id: str
     user_message: str
+
+@app.get("/", include_in_schema=False)
+async def index_page():
+    """直接返回前端页面：启动后端后打开 http://127.0.0.1:8000/ 即可，避免 file:// 直接打开导致的跨域/相对路径问题"""
+    return FileResponse(BASE_DIR / "index.html")
 
 @app.post("/api/init-session")
 async def init_session(
@@ -123,3 +132,7 @@ async def chat_step(req: ChatRequest):
     session["history"].append({"role": "interviewer", "content": result["interviewer_reply"]})
     session["round"] += 1
     return result
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="127.0.0.1", port=8000)
