@@ -362,7 +362,11 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
-    const API_BASE = "http://127.0.0.1:8000";
+    // 后端地址：由页面自身的 origin 推导，所以 http://127.0.0.1:8000/、http://localhost:8000/
+    // 甚至换成其他端口/机器访问都能自动适配；只有在用 file:// 双击打开时才回退到本地 8000。
+    const API_BASE = (window.location.protocol === "file:" || !window.location.origin)
+      ? "http://127.0.0.1:8000"
+      : window.location.origin;
     let currentSessionId = null;
     let currentRound = 1;
 
@@ -387,6 +391,62 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
     const hudPressureBadge = document.getElementById("hudPressureBadge");
     const hudCritique = document.getElementById("hudCritique");
     const hudStarRewrite = document.getElementById("hudStarRewrite");
+
+    // 把后端返回的真实错误信息（FastAPI 的 detail 字段）提取出来，
+    // 避免前端只弹出 "HTTP 500" 而看不到 Gemini 的实际报错。
+    async function readError(res) {
+      let detail = "";
+      try {
+        const raw = await res.text();
+        try {
+          const j = JSON.parse(raw);
+          if (j && j.detail !== undefined) {
+            detail = (typeof j.detail === "string") ? j.detail : JSON.stringify(j.detail);
+          } else {
+            detail = raw;
+          }
+        } catch (_) {
+          detail = raw;
+        }
+      } catch (_) {
+        detail = "";
+      }
+      detail = (detail || "").replace(/\s+/g, " ").trim().slice(0, 400);
+      return detail ? `HTTP ${res.status} - ${detail}` : `HTTP ${res.status}`;
+    }
+
+    // fetch 本身抛错（TypeError: Failed to fetch）基本只有两种情况：
+    // 后端没启动，或者页面是用 file:// 直接双击打开的。
+    function describeNetworkError(err) {
+      const msg = (err && err.message) ? err.message : String(err);
+      if (err instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(msg)) {
+        return `Cannot reach the backend at ${API_BASE} (${msg}).\n` +
+          `1) Start it first: python main.py\n` +
+          `2) Then open http://127.0.0.1:8000/ (do NOT double-click index.html)`;
+      }
+      return msg;
+    }
+
+    // 页面打开就自检：后端是否可达、Key 是否读到、用的是哪个模型。
+    // 结果会打在左侧第 3 个标签（Background logs）里，方便一眼定位问题。
+    (async () => {
+      if (window.location.protocol === "file:") {
+        addLog("Warning", "Opened via file:// - all API calls will fail. Run 'python main.py' and open http://127.0.0.1:8000/ instead.", "warn");
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/api/health`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const h = await res.json();
+        addLog("System", `Backend connected: ${API_BASE}`, "success");
+        addLog("System", `Model: ${h.model} | API key: ${h.api_key_configured ? "loaded (" + h.api_key_length + " chars)" : "MISSING"} | Sessions: ${h.sessions_in_memory}`);
+        if (!h.api_key_configured) {
+          addLog("Error", "GEMINI_API_KEY is not configured. Put it in AI-competition/.env and restart the server.", "error");
+        }
+      } catch (err) {
+        addLog("Error", `Backend not reachable at ${API_BASE} (${err.message}). Start it with: python main.py`, "error");
+      }
+    })();
 
     // 1. Slim Sidebar View Switching (1. Interview & uploads | 2. Quick Demo | 3. Background logs)
     function switchMainView(viewIndex) {
@@ -481,7 +541,7 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
           method: "POST",
           body: formData
         });
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) throw new Error(await readError(res));
         const data = await res.json();
         data.company_name = company;
         data.job_title = role;
@@ -490,8 +550,9 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
         addLog("Interviewer", `Opening question: "${data.interviewer_reply}"`, "agent");
         setupSessionUI(data);
       } catch (err) {
-        addLog("Error", `Initialization failed: ${err.message}`, "error");
-        alert("Upload and initialization failed. Make sure the backend is running at http://127.0.0.1:8000\nError: " + err.message);
+        const reason = describeNetworkError(err);
+        addLog("Error", `Initialization failed: ${reason}`, "error");
+        alert("Upload and initialization failed.\n\n" + reason);
       } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = `<i class="fa-solid fa-circle-play text-[10px]"></i><span>Start Interview</span>`;
@@ -509,7 +570,7 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
 
       try {
         const res = await fetch(`${API_BASE}/api/demo-preset`, { method: "POST" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) throw new Error(await readError(res));
         const data = await res.json();
 
         addLog("Backend", `Demo preset loaded. Session ID: ${data.session_id}`, "success");
@@ -519,8 +580,9 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
         switchMainView(1);
         setupSessionUI(data);
       } catch (err) {
-        addLog("Error", `Failed to load demo: ${err.message}`, "error");
-        alert("Failed to load the demo. Make sure the backend is running at http://127.0.0.1:8000\nError: " + err.message);
+        const reason = describeNetworkError(err);
+        addLog("Error", `Failed to load demo: ${reason}`, "error");
+        alert("Failed to load the demo.\n\n" + reason);
       } finally {
         demoBtn.disabled = false;
         demoBtn.innerHTML = `<i class="fa-solid fa-play text-xs"></i><span>Load Case &amp; Start Interview</span>`;
@@ -546,6 +608,11 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
       if (emptyPlaceholder) emptyPlaceholder.classList.add("hidden");
 
       appendMessage("interviewer", data.interviewer_reply);
+
+      if (data.degraded) {
+        addLog("Warning", `Gemini unavailable - offline scripted content in use. Reason: ${data.degraded_reason}`, "warn");
+        appendSystemNotice("AI degraded: Gemini is unavailable. Offline scripted content is used so the demo can continue. Reason: " + data.degraded_reason);
+      }
     }
 
     // 6. Handle Send Candidate Message
@@ -573,8 +640,9 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
           })
         });
 
-        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!res.ok) throw new Error(await readError(res));
         const data = await res.json();
+        if (data.error) throw new Error(data.error);
 
         // 1. Update Right-side Coach HUD
         if (data.coach_feedback) {
@@ -587,6 +655,10 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
         // 2. Append Interviewer reply in middle chat stream
         appendMessage("interviewer", data.interviewer_reply);
         addLog("Interviewer", `Interviewer follow-up: "${data.interviewer_reply}"`, "agent");
+
+        if (data.degraded) {
+          addLog("Warning", `Gemini unavailable - offline scripted reply used. Reason: ${data.degraded_reason}`, "warn");
+        }
 
         currentRound++;
         updateProgressUI(data.stage || `ROUND ${currentRound}`, data.stage_progress || (currentRound * 20));
@@ -604,8 +676,9 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
         }
 
       } catch (err) {
-        addLog("Error", `Request failed: ${err.message}`, "error");
-        appendSystemNotice("Connection error: " + err.message);
+        const reason = describeNetworkError(err);
+        addLog("Error", `Request failed: ${reason}`, "error");
+        appendSystemNotice("Request failed: " + reason);
         userInput.disabled = false;
         sendBtn.disabled = false;
       } finally {
