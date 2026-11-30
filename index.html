@@ -83,7 +83,9 @@
           <div id="headerProgressBar" class="bg-indigo-600 h-full w-[20%] transition-all duration-500"></div>
         </div>
       </div>
-
+      <button id="langToggleBtn" onclick="toggleLanguage()" class="px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 hover:bg-slate-100 text-slate-700 transition">
+              🌐 中文 / EN
+            </button>
       <button id="restartBtn" onclick="resetAll()" class="hidden px-2.5 py-1 text-xs text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg transition flex items-center gap-1">
         <i class="fa-solid fa-rotate-left text-[10px]"></i>
         <span>Reset</span>
@@ -1469,6 +1471,49 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
       renderHistoryView();
     }
   </script>
+<script>
+  let currentLang = 'en';
 
+  const I18N_MAP = {
+    'INTERVIEWER ARENA (CUSTOM MATERIALS)': '面试官实战区（自定义材料）',
+    'STEALTH COACH HUD': '隐形求职教练面板',
+    'Answer Score': '回答得分',
+    'Interview Pressure Index': '面试压力指数',
+    'Awaiting Answer': '等待回答',
+    'SHARP ONE-LINE CRITIQUE': '教练一针见血点评',
+    'STAR GOLD-STANDARD REWRITE': 'STAR 法则高分范文改写',
+    'STAR Method': 'STAR 法则',
+    'Start Interview': '开始模拟面试',
+    'Send': '发送回答',
+    'Reset': '重置会话',
+    'Clear Logs': '清空日志',
+    'Agent Reasoning & Orchestration Logs': '智能体推理与并发编排日志',
+    'English Only': '全英文面试模式'
+  };
+
+  function toggleLanguage() {
+    currentLang = currentLang === 'en' ? 'zh' : 'en';
+
+    const inputEl = document.querySelector('input[placeholder], textarea[placeholder]');
+    if (inputEl) {
+      inputEl.placeholder = currentLang === 'zh'
+        ? '请用英文输入你的面试回答（界面已切换为中文）...'
+        : 'Please answer in English...';
+    }
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const trimmed = node.nodeValue.trim();
+      if (!trimmed) continue;
+      if (currentLang === 'zh' && I18N_MAP[trimmed]) {
+        node.nodeValue = node.nodeValue.replace(trimmed, I18N_MAP[trimmed]);
+      } else if (currentLang === 'en') {
+        const enKey = Object.keys(I18N_MAP).find(k => I18N_MAP[k] === trimmed);
+        if (enKey) node.nodeValue = node.nodeValue.replace(trimmed, enKey);
+      }
+    }
+  }
+</script>
 </body>
 </html>
