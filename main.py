@@ -13,7 +13,7 @@ from agents import (
     run_dual_agents_step,
 )
 # 等成员 B 写好 tools.py 后，取消下面这行的注释：
-# from tools import extract_pdf_from_memory, fetch_company_intel
+from tools import extract_pdf_from_memory, fetch_company_intel
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -97,20 +97,12 @@ async def init_session(
 ):
     session_id = str(uuid.uuid4())
     
-    # 【联调预留位】等成员 B 完成 tools.py 后替换为以下真实调用：
-    # resume_bytes = await resume_file.read()
-    # jd_bytes = await jd_file.read()
-    # resume_text = extract_pdf_from_memory(resume_bytes)
-    # jd_text = extract_pdf_from_memory(jd_bytes)
-    # intel_data = fetch_company_intel(company_name, job_title)
-    # intel = intel_data["intel"]
-
-    # 当前内置模拟数据
-    resume_text = "Final-year undergraduate student with cross-border e-commerce internship and Python/SQL data analysis project experience."
-    jd_text = f"Looking for {job_title} at {company_name} with strong analytical, cross-functional communication, and supply chain optimization skills."
-    intel = [
-        {"title": "SEA Regional Supply Chain Optimization", "snippet": f"{company_name} is restructuring Southeast Asia fulfillment hubs to cut last-mile delivery costs in 2026."}
-    ]
+    #【联调预留位】等成员 B 完成 tools.py 后替换为以下真实调用：
+    resume_bytes = await resume_file.read()
+    jd_bytes = await jd_file.read()
+    resume_text = extract_pdf_from_memory(resume_bytes)
+    jd_text = extract_pdf_from_memory(jd_bytes)
+    intel = fetch_company_intel(company_name, job_title)
 
     opening_msg, degraded = await _opening_or_fallback(company_name, job_title, resume_text, jd_text)
 
