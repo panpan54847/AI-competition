@@ -46,7 +46,7 @@ def extract_pdf_from_memory(pdf_bytes: bytes | bytearray | BytesIO) -> str:
     if not isinstance(pdf_bytes, (bytes, bytearray)) or not pdf_bytes:
         raise ValueError("Expected non-empty PDF bytes.")
     if len(pdf_bytes) > 10 * 1024 * 1024:
-        raise ValueError("PDF exceeds 10 MB limit.")
+        raise ValueError("PDF exceeds 10 MiB limit.")
     if b"%PDF-" not in pdf_bytes[:1024]:
         raise ValueError("Unsupported file: PDF required.")
     try:

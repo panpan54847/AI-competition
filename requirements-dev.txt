@@ -1,0 +1,5 @@
+-r requirements.txt
+
+# Versions verified in the QA interpreter.
+pytest==9.2.0
+httpx==0.29.0  # FastAPI TestClient and ASGI request checks

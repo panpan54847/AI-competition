@@ -67,6 +67,24 @@ def test_blank_pdf():
         extract_pdf_from_memory(make_pdf(''))
 
 
+def test_pdf_size_limit_uses_mib():
+    pdf = make_pdf("Size boundary")
+    body, trailer = pdf.rsplit(b"startxref", 1)
+    max_bytes = 10 * 1024 * 1024
+    # Pad before startxref so the existing cross-reference offsets stay valid.
+    at_limit = body + b" " * (max_bytes - len(pdf)) + b"startxref" + trailer
+    assert len(at_limit) == max_bytes
+    assert extract_pdf_from_memory(at_limit) == "Size boundary"
+    with pytest.raises(ValueError, match=r"^PDF exceeds 10 MiB limit\.$"):
+        extract_pdf_from_memory(at_limit + b" ")
+
+
+def test_pdf_page_limit_is_unchanged():
+    assert extract_pdf_from_memory(make_pdf(*(["Page marker"] * 50))).count("Page marker") == 50
+    with pytest.raises(ValueError, match=r"^PDF exceeds 50 page limit\.$"):
+        extract_pdf_from_memory(make_pdf(*(["Page marker"] * 51)))
+
+
 def test_news_mock():
     # Synthetic fixtures only; never represent these as actual news.
     a = {'title': 'ExampleCorp logistics fixture', 'url': 'https://example.com/a', 'seendate': '20261129T080000Z'}
