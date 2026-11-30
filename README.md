@@ -20,14 +20,30 @@ The FastAPI backend opens a session and tracks its round and transcript. For eac
 ## Try the backend locally
 
 1. Create a virtual environment with `python -m venv venv`. Activate it with `.\venv\Scripts\Activate.ps1` in Windows PowerShell, or `source venv/bin/activate` on macOS/Linux.
-2. Run `python -m pip install -r requirements.txt`. Set `GEMINI_API_KEY` in your local environment or an untracked `.env` file. The API needs access to the model configured in `agents.py`, including for Quick Demo.
-3. Run `python -m uvicorn main:app --host 127.0.0.1 --port 8000`, then open [the local API docs](http://127.0.0.1:8000/docs).
+2. Run `python -m pip install -r requirements.txt`. Put `GEMINI_API_KEY` in an untracked `.env` file next to `agents.py` (recommended) or export it in your environment. `agents.py` loads `.env` with `override=True`, so a stale or placeholder `GEMINI_API_KEY` left in the shell cannot silently replace the real key. The model defaults to `gemini-3.8-flash`; override it with `GEMINI_MODEL`. `AQ.`-prefixed Gemini authorization keys work with the standard Gemini API — do not enable Vertex/Express mode (`vertexai=True` requests `aiplatform.googleapis.com` and returns 403). Confirm the key with `curl "https://generativelanguage.googleapis.com/v1beta/models?key=YOUR_KEY"`: a JSON model list means the key is valid.
+3. Run `python main.py`, then open [the web UI](http://127.0.0.1:8000/) or [the local API docs](http://127.0.0.1:8000/docs). The web UI is `index.html`, served by the backend; opening the file directly only renders the static page and cannot reach the API.
+   On Windows, `run.ps1` / `run.bat` picks a Python interpreter that actually has the dependencies, warns if port 8000 is taken, starts the server and opens the browser (`NO_BROWSER=1` skips the browser, `PORT=8080` changes the port).
+   Check `GET /api/health` first: it reports the model in use, whether a key was loaded and how many sessions are in memory. Quick Demo also needs a working key and available Gemini quota.
 
 | Route | Input and output |
 | --- | --- |
+| `GET /api/health` | No input. Returns the model in use, whether an API key was loaded, its length and how many sessions are held in memory. Use it to confirm the backend started. |
 | `POST /api/demo-preset` | No body. Returns a session ID, an opening question and preset company context. |
 | `POST /api/init-session` | Multipart: `company_name`, `job_title`, `resume_file`, `jd_file`. File extraction is pending integration. |
 | `POST /api/chat` | JSON: `session_id`, `user_message`. Returns the next interviewer response, coach feedback and round progress. Stop on `is_finished: true`; server-side rejection of extra turns is still pending. |
+
+## When it does not work
+
+| Symptom in the browser | Cause | Fix |
+| --- | --- | --- |
+| `HTTP 500 - ... Gemini credits are depleted (402 RESOURCE_EXHAUSTED)` | The key is valid, but the project's prepayment credits are used up | Top up or enable billing at <https://ai.studio/projects>, or create a key in another project and update `.env` |
+| `Cannot reach the backend at ...` | The server is not running, or the page was opened as a file | Start it with `python main.py` (or `run.ps1`) and open `http://127.0.0.1:8000/` |
+| `[Errno 10048] error while attempting to bind on address ('127.0.0.1', 8000)` in the terminal | Another process owns port 8000 | Close it, or start with `PORT=8080` and open `http://127.0.0.1:8080/` |
+| `ModuleNotFoundError: No module named 'fastapi'` | The console is using a Python without the dependencies | Activate the `agent` conda env, or use `run.ps1`, which finds a working interpreter |
+| Replies arrive but say "offline scripted content in use" | Gemini was unreachable on that call and the backend degraded | Fix the Gemini error quoted in the same message; set `OFFLINE_FALLBACK=0` in `.env` to make such calls fail loudly instead |
+| The page is completely unstyled | `cdn.tailwindcss.com` or `cdnjs.cloudflare.com` is blocked | Allow those hosts, or serve local copies of Tailwind and Font Awesome |
+
+The frontend now shows the backend's real error message instead of a bare `HTTP 500`, and every request logs a line to the *Background logs* tab. Offline fallback is on by default so a live demo can still finish when Gemini is unavailable; degraded turns are labelled in the chat and returned with `degraded: true` plus a `degraded_reason`, so nothing is silently faked.
 
 ## Demo materials
 
