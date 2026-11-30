@@ -1541,6 +1541,22 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
       }
     }
   }
+  // 自动为所有发往 /api/init-session 和 /api/chat 的请求附带当前语言标识 (en / zh)
+    const _origFetch = window.fetch;
+    window.fetch = async function(url, options = {}) {
+      if (typeof url === 'string') {
+        if (url.includes('/api/init-session') && options.body instanceof FormData) {
+          options.body.set('lang', currentLang);
+        } else if (url.includes('/api/chat') && typeof options.body === 'string') {
+          try {
+            const payload = JSON.parse(options.body);
+            payload.lang = currentLang;
+            options.body = JSON.stringify(payload);
+          } catch (e) {}
+        }
+      }
+      return _origFetch.call(this, url, options);
+    };
 </script>
 </body>
 </html>

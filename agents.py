@@ -33,11 +33,16 @@ class CoachFeedbackSchema(BaseModel):
     star_rewrite: str = Field(description="A grounded STAR rewrite in English using only facts from the resume and answer.")
 
 
-async def generate_opening(company: str, role: str, resume: str, jd: str) -> str:
-    """生成严厉面试官的全英文开场白"""
+async def generate_opening(company: str, role: str, resume: str, jd: str, lang: str = "en") -> str:
+    """生成严厉面试官的开场白（支持 en / zh 双语）"""
     try:
         client = get_client()
         sys_instruct, prompt = opening_request(company, role, resume, jd)
+        if lang == "zh":
+            sys_instruct += (
+                "\n\nCRITICAL OVERRIDE: Conduct this entire interview in natural, professional Simplified Chinese (简体中文). "
+                "Ignore any previous 'English-language' instruction and write your response strictly in Chinese."
+            )
         response = await client.aio.models.generate_content(
             model=MODEL,
             contents=prompt,
@@ -52,10 +57,14 @@ async def generate_opening(company: str, role: str, resume: str, jd: str) -> str
             raise
         return fallback_opening(company, role, friendly_api_error(exc))
 
-
-async def run_dual_agents_step(session: dict, user_msg: str) -> dict:
-    """并发运行【严厉面试官】与【求职教练】双 Agent"""
+async def run_dual_agents_step(session: dict, user_msg: str, lang: str = "en") -> dict:
+    """并发运行【严厉面试官】与【求职教练】双 Agent（支持 en / zh 双语）"""
     current_round = session["round"]
+    zh_override = (
+        "\n\nCRITICAL OVERRIDE: Output all text fields strictly in natural, professional Simplified Chinese (简体中文). "
+        "Keep JSON keys in English (score, pressure_level, critique, star_rewrite), and keep pressure_level strictly as 'Low', 'Medium', or 'High'."
+        if lang == "zh" else ""
+    )
 
     async def call_interviewer() -> str:
         client = get_client()
@@ -64,7 +73,7 @@ async def run_dual_agents_step(session: dict, user_msg: str) -> dict:
             model=MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(
-                system_instruction=sys_instruct,
+                system_instruction=sys_instruct + zh_override,
                 temperature=0.7,
             ),
         )
@@ -77,7 +86,7 @@ async def run_dual_agents_step(session: dict, user_msg: str) -> dict:
             model=MODEL,
             contents=prompt,
             config=types.GenerateContentConfig(
-                system_instruction=sys_instruct,
+                system_instruction=sys_instruct + zh_override,
                 response_mime_type="application/json",
                 response_schema=CoachFeedbackSchema,
                 temperature=0.3,
