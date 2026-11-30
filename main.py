@@ -13,7 +13,7 @@ from agents import (
     run_dual_agents_step,
 )
 # 等成员 B 写好 tools.py 后，取消下面这行的注释：
-# from tools import extract_pdf_from_memory, fetch_company_intel
+from tools import extract_pdf_from_memory, fetch_company_intel
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -105,26 +105,25 @@ async def init_session(
     company_name: str = Form(...),
     job_title: str = Form(...),
     resume_file: UploadFile = File(...),
-    jd_file: UploadFile = File(...)
+    jd_file: UploadFile = File(...),
+    lang: str = Form("en")
 ):
     session_id = str(uuid.uuid4())
     
-    # 【联调预留位】等成员 B 完成 tools.py 后替换为以下真实调用：
-    # resume_bytes = await resume_file.read()
-    # jd_bytes = await jd_file.read()
-    # resume_text = extract_pdf_from_memory(resume_bytes)
-    # jd_text = extract_pdf_from_memory(jd_bytes)
-    # intel_data = fetch_company_intel(company_name, job_title)
-    # intel = intel_data["intel"]
-
-    # 当前内置模拟数据
-    resume_text = "Final-year undergraduate student with cross-border e-commerce internship and Python/SQL data analysis project experience."
-    jd_text = f"Looking for {job_title} at {company_name} with strong analytical, cross-functional communication, and supply chain optimization skills."
-    intel = [
-        {"title": "SEA Regional Supply Chain Optimization", "snippet": f"{company_name} is restructuring Southeast Asia fulfillment hubs to cut last-mile delivery costs in 2026."}
-    ]
-
-    opening_msg, degraded = await _opening_or_fallback(company_name, job_title, resume_text, jd_text)
+    #【联调预留位】等成员 B 完成 tools.py 后替换为以下真实调用：
+    resume_bytes = await resume_file.read()
+    jd_bytes = await jd_file.read()
+    resume_text = extract_pdf_from_memory(resume_bytes)
+    jd_text = extract_pdf_from_memory(jd_bytes)
+    intel = fetch_company_intel(company_name, job_title)
+    try:
+        opening_msg = await generate_opening(company_name, job_title, resume_text, jd_text, lang=lang)
+        degraded = False
+    except Exception as exc:
+        if not OFFLINE_FALLBACK:
+            raise HTTPException(status_code=503, detail=friendly_api_error(exc))
+        opening_msg = fallback_opening(company_name, job_title, friendly_api_error(exc))
+        degraded = True
 
     SESSIONS[session_id] = {
         "company_name": company_name,
@@ -132,17 +131,16 @@ async def init_session(
         "resume": resume_text,
         "jd": jd_text,
         "intel": intel,
+        "lang": lang,
         "round": 1,
-        "history": [{"role": "interviewer", "content": opening_msg}]
+        "history": [{"role": "interviewer", "content": opening_msg}],
     }
     return {
         "session_id": session_id,
-        "interviewer_reply": opening_msg,
-        "company_intel": intel,
-        "degraded": bool(degraded),
-        "degraded_reason": degraded or "",
+        "opening_message": opening_msg,
+        "stage": "ROUND_1",
+        "degraded": degraded,
     }
-
 @app.post("/api/demo-preset")
 async def init_demo_preset():
     """一键加载脱敏虚拟案例接口（专为前端 Quick Demo 按钮及决赛现场防网络波动设计）"""
@@ -201,7 +199,7 @@ async def chat_step(req: ChatRequest):
 
     session["history"].append({"role": "user", "content": req.user_message})
     try:
-        result = await run_dual_agents_step(session, req.user_message)
+        result = await run_dual_agents_step(session, req.user_message,lang=req.lang)
     except Exception as exc:
         reason = friendly_api_error(exc)
         if not OFFLINE_FALLBACK:
