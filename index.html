@@ -1475,42 +1475,69 @@ No rewrite yet. The career coach agent will rebuild a high-scoring example from 
   let currentLang = 'en';
 
   const I18N_MAP = {
+    // 顶部与导航
+    'Strict Business Interviewer • Invisible STAR Career Coach': '严厉商业面试官 • 隐形 STAR 求职教练',
+    'Interview': '模拟面试',
+    'Demo': '一键演示',
+    'History': '历史记录',
+    'Logs': '系统日志',
+    'Reset': '重置会话',
+    'Clear Logs': '清空日志',
+
+    // 中间面试实战区
     'INTERVIEWER ARENA (CUSTOM MATERIALS)': '面试官实战区（自定义材料）',
+    'English Only': '全英文面试模式',
+    'Interview Not Started': '模拟面试尚未开始',
+    'Upload your materials in the compact panel below, or click the': '请在下方简洁面板上传你的求职材料，或点击左侧边栏的',
+    'Demo icon': '一键演示图标',
+    'in the left sidebar to start with one click.': '直接开始体验。',
+
+    // 底部上传与输入栏
+    'Upload Resume PDF': '上传简历 PDF',
+    'Upload Resum...': '上传简历 PDF',
+    'Upload JD PDF': '上传岗位 JD PDF',
+    'Start Interview': '开始面试',
+    'Send': '发送',
+
+    // 右侧教练面板
     'STEALTH COACH HUD': '隐形求职教练面板',
     'Answer Score': '回答得分',
     'Interview Pressure Index': '面试压力指数',
     'Awaiting Answer': '等待回答',
     'SHARP ONE-LINE CRITIQUE': '教练一针见血点评',
+    '"The candidate has not answered yet. Once an answer arrives, the coach will flag missing metrics and logical gaps."': '“候选人尚未作答。提交回答后，求职教练将立即指出缺失的数据指标与逻辑漏洞。”',
     'STAR GOLD-STANDARD REWRITE': 'STAR 法则高分范文改写',
     'STAR Method': 'STAR 法则',
-    'Start Interview': '开始模拟面试',
-    'Send': '发送回答',
-    'Reset': '重置会话',
-    'Clear Logs': '清空日志',
-    'Agent Reasoning & Orchestration Logs': '智能体推理与并发编排日志',
-    'English Only': '全英文面试模式'
+    'No rewrite yet. The career coach agent will rebuild a high-scoring example from your answer using Situation, Task, Action, and a quantified business Result.': '暂无改写示例。求职教练智能体将基于你的回答，按情境（Situation）、任务（Task）、行动（Action）与量化商业结果（Result）重构高分范文。',
+    'Agent Reasoning & Orchestration Logs': '智能体推理与并发编排日志'
   };
 
   function toggleLanguage() {
     currentLang = currentLang === 'en' ? 'zh' : 'en';
 
-    const inputEl = document.querySelector('input[placeholder], textarea[placeholder]');
-    if (inputEl) {
-      inputEl.placeholder = currentLang === 'zh'
-        ? '请用英文输入你的面试回答（界面已切换为中文）...'
-        : 'Please answer in English...';
-    }
+    // 1. 切换所有输入框的 placeholder 提示语
+    document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
+      if (!el.dataset.enPlaceholder) el.dataset.enPlaceholder = el.placeholder;
+      if (currentLang === 'zh') {
+        if (el.dataset.enPlaceholder.includes('Company')) el.placeholder = '公司名称（如 Shopee）';
+        else if (el.dataset.enPlaceholder.includes('Job title')) el.placeholder = '目标岗位（如 PM）';
+        else el.placeholder = '请用英文输入你的面试回答（界面已切换为中文）...';
+      } else {
+        el.placeholder = el.dataset.enPlaceholder;
+      }
+    });
 
+    // 2. 递归替换页面所有可见文本节点（包括图标旁边的拆分文本）
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
     let node;
     while ((node = walker.nextNode())) {
-      const trimmed = node.nodeValue.trim();
-      if (!trimmed) continue;
-      if (currentLang === 'zh' && I18N_MAP[trimmed]) {
-        node.nodeValue = node.nodeValue.replace(trimmed, I18N_MAP[trimmed]);
+      const normalized = node.nodeValue.replace(/\s+/g, ' ').trim();
+      if (!normalized) continue;
+      if (currentLang === 'zh' && I18N_MAP[normalized]) {
+        node.nodeValue = node.nodeValue.replace(node.nodeValue.trim(), I18N_MAP[normalized]);
       } else if (currentLang === 'en') {
-        const enKey = Object.keys(I18N_MAP).find(k => I18N_MAP[k] === trimmed);
-        if (enKey) node.nodeValue = node.nodeValue.replace(trimmed, enKey);
+        const enKey = Object.keys(I18N_MAP).find(k => I18N_MAP[k] === normalized);
+        if (enKey) node.nodeValue = node.nodeValue.replace(node.nodeValue.trim(), enKey);
       }
     }
   }
