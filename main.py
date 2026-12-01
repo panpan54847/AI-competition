@@ -45,10 +45,10 @@ async def unhandled_exception_handler(request, exc):
     )
 
 
-async def _opening_or_fallback(company: str, role: str, resume_text: str, jd_text: str):
+async def _opening_or_fallback(company: str, role: str, resume_text: str, jd_text: str, lang: str = "en"):
     """生成开场白；Gemini 失败时按 OFFLINE_FALLBACK 决定降级还是抛 503。"""
     try:
-        return await generate_opening(company, role, resume_text, jd_text), None
+        return await generate_opening(company, role, resume_text, jd_text, lang=lang), None
     except Exception as exc:
         reason = friendly_api_error(exc)
         if not OFFLINE_FALLBACK:
@@ -59,6 +59,7 @@ async def _opening_or_fallback(company: str, role: str, resume_text: str, jd_tex
 class ChatRequest(BaseModel):
     session_id: str
     user_message: str
+    lang: str = "en"
 
 @app.get("/", include_in_schema=False)
 async def index_page():
@@ -116,14 +117,7 @@ async def init_session(
     resume_text = extract_pdf_from_memory(resume_bytes)
     jd_text = extract_pdf_from_memory(jd_bytes)
     intel = fetch_company_intel(company_name, job_title)
-    try:
-        opening_msg = await generate_opening(company_name, job_title, resume_text, jd_text, lang=lang)
-        degraded = False
-    except Exception as exc:
-        if not OFFLINE_FALLBACK:
-            raise HTTPException(status_code=503, detail=friendly_api_error(exc))
-        opening_msg = fallback_opening(company_name, job_title, friendly_api_error(exc))
-        degraded = True
+    opening_msg, degraded = await _opening_or_fallback(company_name, job_title, resume_text, jd_text, lang=lang)
 
     SESSIONS[session_id] = {
         "company_name": company_name,
@@ -139,7 +133,7 @@ async def init_session(
         "session_id": session_id,
         "opening_message": opening_msg,
         "stage": "ROUND_1",
-        "degraded": degraded,
+        "degraded": bool(degraded),
     }
 @app.post("/api/demo-preset")
 async def init_demo_preset():
