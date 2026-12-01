@@ -131,9 +131,14 @@ async def init_session(
     }
     return {
         "session_id": session_id,
+        "company_name": company_name,
+        "job_title": job_title,
         "opening_message": opening_msg,
+        "interviewer_reply": opening_msg,
+        "company_intel": intel,
         "stage": "ROUND_1",
         "degraded": bool(degraded),
+        "degraded_reason": degraded or "",
     }
 @app.post("/api/demo-preset")
 async def init_demo_preset():
