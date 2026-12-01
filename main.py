@@ -77,13 +77,25 @@ async def favicon():
 async def health_check():
     """诊断接口：确认后端已启动、Key 是否读到、当前使用的模型。
     浏览器打开 http://127.0.0.1:8000/api/health 即可自查。"""
-    from agents import GEMINI_API_KEY, GEMINI_MODEL
+    import agents
+    api_key = (
+        getattr(agents, "GEMINI_API_KEY", None)
+        or os.getenv("GEMINI_API_KEY")
+        or os.getenv("GOOGLE_API_KEY")
+        or ""
+    ).strip()
+    model = (
+        getattr(agents, "GEMINI_MODEL", None)
+        or getattr(agents, "MODEL", None)
+        or os.getenv("GEMINI_MODEL")
+        or "gemini-3.8-flash"
+    )
     return {
         "status": "ok",
-        "model": GEMINI_MODEL,
-        "api_key_configured": bool(GEMINI_API_KEY),
-        "api_key_preview": (GEMINI_API_KEY[:4] + "..." + GEMINI_API_KEY[-4:]) if len(GEMINI_API_KEY) > 12 else "",
-        "api_key_length": len(GEMINI_API_KEY),
+        "model": model,
+        "api_key_configured": bool(api_key),
+        "api_key_preview": (api_key[:4] + "..." + api_key[-4:]) if len(api_key) > 12 else "",
+        "api_key_length": len(api_key),
         "sessions_in_memory": len(SESSIONS),
         "docs": "/docs",
     }
@@ -202,7 +214,20 @@ async def chat_step(req: ChatRequest):
 if __name__ == "__main__":
     import os
     import uvicorn
-    from agents import GEMINI_API_KEY, GEMINI_MODEL
+    import agents
+
+    api_key = (
+        getattr(agents, "GEMINI_API_KEY", None)
+        or os.getenv("GEMINI_API_KEY")
+        or os.getenv("GOOGLE_API_KEY")
+        or ""
+    ).strip()
+    model = (
+        getattr(agents, "GEMINI_MODEL", None)
+        or getattr(agents, "MODEL", None)
+        or os.getenv("GEMINI_MODEL")
+        or "gemini-3.8-flash"
+    )
 
     host = os.getenv("HOST", "127.0.0.1")
     port = int(os.getenv("PORT", "8000"))
@@ -213,8 +238,8 @@ if __name__ == "__main__":
     print(f"  Open in browser : http://{host}:{port}/")
     print(f"  Health check    : http://{host}:{port}/api/health")
     print(f"  Interactive docs: http://{host}:{port}/docs")
-    print(f"  Model           : {GEMINI_MODEL}")
-    print(f"  API key         : {GEMINI_API_KEY[:4]}...{GEMINI_API_KEY[-4:]} (len={len(GEMINI_API_KEY)})")
+    print(f"  Model           : {model}")
+    print(f"  API key         : {api_key[:4]}...{api_key[-4:]} (len={len(api_key)})" if len(api_key) > 8 else f"  API key         : {'configured' if api_key else 'not configured'}")
     print("=" * 64)
     print("  Keep this window open. Press Ctrl+C to stop the server.")
 
