@@ -117,10 +117,10 @@ async def run_dual_agents_step(session: dict, user_msg: str, lang: str = "en") -
 
 # --- 兼容前端合并版 main.py 的导出函数 ---
 def fallback_opening(company: str, role: str, reason: str = "") -> str:
-    prefix = f"[Offline fallback active: {reason}] " if reason else ""
     return (
-        f"{prefix}Let's start directly with your background for the {role} role at {company}. "
-        "Walk me through one specific project on your resume—what exact baseline metric did you improve, and how did you verify the result?"
+        f"Let's start directly with your background for the {role} role at {company}. "
+        "Walk me through one specific project on your resume—what exact baseline metric did "
+        "you improve, and how did you verify the result?"
     )
 
 
