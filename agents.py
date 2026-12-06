@@ -131,7 +131,7 @@ def fallback_step(session: dict, user_msg: str = "", reason: str = "") -> dict:
     return {
         "stage": f"ROUND_{current_round}",
         "stage_progress": min(current_round * 20, 100),
-        "interviewer_reply": f"[Offline scripted content in use] Understood. Moving forward—what trade-offs did you balance in that decision, and how would you handle tighter constraints at {company}?",
+        "interviewer_reply": f"Understood. Moving forward—what trade-offs did you balance in that decision, and how would you handle tighter constraints at {company}?",
         "coach_feedback": {
             "score": 65,
             "pressure_level": "Medium",
